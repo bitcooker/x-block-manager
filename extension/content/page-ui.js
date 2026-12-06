@@ -199,8 +199,11 @@
     for (let i = 0; i < 8 && el.parentElement; i++) {
       el = el.parentElement
       if (el.matches('article, main, [role="main"], section, body')) return null
+      // Icon-only controls and popover triggers (the verified badge is a
+      // role="button" next to the name) are not the row's action.
       const buttons = [...el.querySelectorAll('button, [role="button"]')]
-        .filter((b) => !b.classList.contains('xb-pill') && !b.classList.contains('xb-icon') && !b.closest('a[href*="/status/"]'))
+        .filter((b) => !b.classList.contains('xb-pill') && !b.classList.contains('xb-icon') && !b.closest('a[href*="/status/"]') &&
+          b.getAttribute('aria-haspopup') !== 'dialog' && b.textContent.trim().length > 0)
       if (buttons.length === 1 && buttons[0].textContent.trim().length > 0) return buttons[0]
       if (buttons.length > 1) return null
     }

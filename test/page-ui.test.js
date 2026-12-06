@@ -22,6 +22,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const cell = (sn, { name = sn, bio = '', followClass = '' } = {}) => `
   <div class="cell" data-sn="${sn}"><div><a href="/${sn}"><span>${name}</span><div><span class="h">@${sn}</span></div></a>
   <div>${bio}</div></div><div class="w"><button class="${followClass}"><div><span>Follow</span></div></button></div></div>`
+const verifiedCell = (sn, { blocked = false, bio = '' } = {}) => `
+  <div role="link" data-href="/${sn}" data-sn="${sn}"><div>
+    <a href="/${sn}"><span>${sn}</span></a><span role="button" aria-haspopup="dialog" aria-label="Verified account"><svg></svg></span>
+    <a href="/${sn}"><span class="h">@${sn}</span></a><div>${bio}</div></div>
+    <div class="w"><button aria-label="Follow @${sn}" class="${blocked ? 'x-blocked' : ''}"><span>${blocked ? 'Blocked' : 'Follow'}</span></button></div></div>`
 const mention = (sn) => `<a href="/${sn}"><span>@${sn}</span></a>`
 const post = (sn, text = '') => `
   <article data-sn="${sn}"><div><a href="/${sn}"><span>Name</span></a><div><a href="/${sn}"><span class="h">@${sn}</span></a><span>·</span><span>1h</span></div>
@@ -144,6 +149,27 @@ test('followers page lists only the main-column rows of that list', async () => 
   assert.deepEqual(page.handles(), ['alice', 'bob'])
   // One button per row: no extra button for the @mention in alice's bio.
   assert.equal(page.buttons().filter((b) => b.closest('[data-sn="alice"]')).length, 1)
+})
+
+test('verified rows with a badge button controls are collected on account lists', async () => {
+  for (const path of ['/target/verified_followers', '/target/followers', '/target/following', '/target/status/123/likes']) {
+    const page = await load(`<main>${verifiedCell('alice', { bio: `Hello ${mention('friend')}` })}
+      ${verifiedCell('bob', { blocked: true })}<aside>${verifiedCell('sidebar')}</aside></main>`, { path })
+    assert.deepEqual(page.handles(), ['alice', 'bob'], path)
+    assert.deepEqual(page.visible(), ['alice', 'sidebar'], path)
+    assert.ok(page.document.querySelector('[data-sn="alice"] .xb-pill'), path)
+    await page.click('.fab')
+    assert.equal(page.shadow().querySelector('.panel .btn-danger').textContent, 'Review 1', path)
+  }
+})
+
+test('verified user cells are collected even when inline buttons are disabled', async () => {
+  const page = await load(`<main>${verifiedCell('alice')}</main>`, {
+    path: '/target/verified_followers', config: { blockButtons: 'off' },
+  })
+  assert.deepEqual(page.handles(), ['alice'])
+  assert.equal(page.buttons().length, 0)
+  assert.ok(page.shadow().querySelector('.fab'))
 })
 
 test('list members open in a modal: only the modal rows are listed', async () => {
