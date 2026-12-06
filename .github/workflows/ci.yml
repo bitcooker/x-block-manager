@@ -37,6 +37,12 @@ jobs:
       - name: Lint (web-ext, Firefox build)
         run: npm run lint
 
+      - name: Install Chromium for the e2e tests
+        run: npx playwright install --with-deps chromium
+
+      - name: e2e tests (recorded x.com pages)
+        run: npm run e2e:mock
+
       - name: Build and package Firefox and Chrome
         run: npm run package
 
