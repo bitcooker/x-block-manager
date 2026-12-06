@@ -11,9 +11,12 @@
     "lint": "node scripts/build.mjs firefox && web-ext lint --source-dir dist/firefox",
     "start": "web-ext run --source-dir extension --target firefox-desktop --start-url https://x.com/home",
     "start:chrome": "node scripts/build.mjs chrome && web-ext run --source-dir dist/chrome --target chromium --start-url https://x.com/home",
-    "package": "node scripts/build.mjs && web-ext build --source-dir dist/firefox --artifacts-dir dist --filename x-blocker-firefox-{version}.zip --overwrite-dest && web-ext build --source-dir dist/chrome --artifacts-dir dist --filename x-blocker-chrome-{version}.zip --overwrite-dest"
+    "package": "node scripts/build.mjs && web-ext build --source-dir dist/firefox --artifacts-dir dist --filename x-blocker-firefox-{version}.zip --overwrite-dest && web-ext build --source-dir dist/chrome --artifacts-dir dist --filename x-blocker-chrome-{version}.zip --overwrite-dest",
+    "e2e": "playwright test",
+    "e2e:login": "node e2e/login.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "linkedom": "^0.18.14",
     "web-ext": "^10.8.0"
   },

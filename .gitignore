@@ -1,3 +1,6 @@
 node_modules/
 dist/
 web-ext-artifacts/
+e2e/.profile/
+e2e/report/
+e2e/results/

@@ -13,7 +13,15 @@ npm run lint           # web-ext lint (one expected warning: the validated impor
 npm start              # Firefox with the extension loaded
 npm run start:chrome   # Chromium with the Chrome build loaded
 npm run build          # dist/firefox and dist/chrome
+npm run e2e:login      # once: log in to a dedicated TEST account in a plain Chromium window, then close it
+npm run e2e            # the built extension in Chromium on the real x.com
 ```
+
+The e2e suite (`e2e/`) needs a display (use `xvfb-run` on a server) because X
+refuses headless browsers. It reads `E2E_LIST_USER`, `E2E_POST` (a post path
+for the likes/reposts/quotes lists), `E2E_SEARCH` and `E2E_TARGET` (a throwaway
+account it blocks). Run it after X changes its UI; the saved session lives in
+the gitignored `e2e/.profile`.
 
 ## Layout
 
@@ -28,6 +36,7 @@ extension/
   popup/  dashboard/       extension UI
 scripts/                   build, versioning, changelog, AMO metadata
 test/                      node:test unit and DOM tests
+e2e/                       Playwright tests against the live x.com
 ```
 
 The background script is the only writer of state. The queue removes an account
