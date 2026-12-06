@@ -14,7 +14,7 @@ const POST = process.env.E2E_POST
 const SEARCH = process.env.E2E_SEARCH || 'nft'
 const TARGET = process.env.E2E_TARGET
 
-test.beforeAll(startSession)
+test.beforeAll(() => startSession())
 test.afterAll(stopSession)
 
 for (const [name, path] of [

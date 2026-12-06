@@ -10,7 +10,7 @@ import {
 
 const LIST_USER = process.env.E2E_LIST_USER || 'DrNFT01'
 
-test.beforeAll(startSession)
+test.beforeAll(() => startSession())
 test.afterAll(stopSession)
 // A script error from the extension on any page fails the test that caused it.
 test.beforeEach(() => { ctx.errors.length = 0 })
