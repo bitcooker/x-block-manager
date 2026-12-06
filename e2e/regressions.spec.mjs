@@ -253,6 +253,27 @@ test.describe('panel', () => {
   })
 })
 
+test.describe('panel stability', () => {
+  test('updates keep the same panel element instead of re-creating it (no blink)', async () => {
+    const page = await open(`/${LIST_USER}/verified_followers`)
+    await expect(blockButtons(page).first()).toBeVisible({ timeout: 30_000 })
+    await openPanel(page)
+    const panel = shadow(page, '.panel')
+    const handle = await panel.elementHandle()
+    // Count how often the panel is detached/attached while the list updates.
+    await handle.evaluate((el) => {
+      window.__xbSwaps = 0
+      new MutationObserver((records) => { window.__xbSwaps += records.length }).observe(el.parentNode, { childList: true })
+    })
+    await page.mouse.wheel(0, 600)
+    await page.waitForTimeout(1500)
+    await page.mouse.wheel(0, 600)
+    await page.waitForTimeout(1500)
+    expect(await page.evaluate(() => window.__xbSwaps)).toBe(0)
+    await page.close()
+  })
+})
+
 // ---- review dialog ----------------------------------------------------------------
 
 test.describe('review dialog', () => {

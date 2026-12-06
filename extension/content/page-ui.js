@@ -1167,9 +1167,11 @@
       // Also visible on other pages while the queue runs, to follow and pause it.
       const show = (Boolean(context) && pageHandles.size > 0) || Boolean(info)
       if (show && !host.isConnected) document.body.append(host)
-      panel.remove()
-      fab.remove()
-      if (show) wrap.append(minimized ? fab : panel)
+      // Re-attaching would replay the entrance animation (a visible blink), so
+      // only swap when the element that should be shown changes.
+      const want = show ? (minimized ? fab : panel) : null
+      for (const el of [panel, fab]) if (el !== want && el.parentNode === wrap) el.remove()
+      if (want && want.parentNode !== wrap) wrap.append(want)
     }
 
     let timer = null
