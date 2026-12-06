@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { extractUsers } from '../extension/lib/extract-users.js'
+import { extractUsers, extractUsersFromScript } from '../extension/lib/extract-users.js'
 
 test('extracts users from the new x-web Relay shape', () => {
   const payload = {
@@ -74,4 +74,23 @@ test('drops avatar URLs that are not on X\'s image CDN', () => {
     avatar: { image_url: 'https://tracker.example/pixel.gif' },
   })
   assert.equal(u.avatar, '')
+})
+
+const relayUser = (id, sn, verified) => ({
+  __typename: 'User', rest_id: id, core: { screen_name: sn, name: sn }, verification: { is_blue_verified: verified },
+})
+
+test('reads the verified flag from verification.is_blue_verified', () => {
+  const by = Object.fromEntries(extractUsers([relayUser('1', 'a', true), relayUser('2', 'b', false)]).map((u) => [u.screenName, u]))
+  assert.equal(by.a.verified, true)
+  assert.equal(by.b.verified, false)
+})
+
+test('extracts accounts from the page\'s inline data scripts', () => {
+  // x-web serializes API responses as JSON inside JS string literals.
+  const literal = (obj) => JSON.stringify(JSON.stringify(obj))
+  const script = `($R=window.$R)["tsr"]={data:${literal({ data: { rows: [relayUser('1', 'alice', true), relayUser('2', 'bob', false)] } })},other:"no users here",n:${literal({ x: 1 })}})`
+  const users = extractUsersFromScript(script)
+  assert.deepEqual(users.map((u) => [u.screenName, u.verified]).sort(), [['alice', true], ['bob', false]])
+  assert.deepEqual(extractUsersFromScript('let a = "rest_id broken \\" json"'), [])
 })

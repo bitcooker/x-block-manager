@@ -44,7 +44,7 @@ export function toUser(o) {
     description: str(o.profile_bio?.description) ?? str(legacy.description) ?? '',
     followers: num(o.relationship_counts?.followers) ?? num(legacy.followers_count),
     followingCount: num(o.relationship_counts?.following) ?? num(legacy.friends_count),
-    verified: bool(o.is_blue_verified) ?? bool(o.verification?.verified) ?? false,
+    verified: bool(o.is_blue_verified) ?? bool(o.verification?.is_blue_verified) ?? bool(o.verification?.verified) ?? false,
     following: bool(rel.following) ?? bool(o.is_following) ?? bool(legacy.following),
     followedBy: bool(rel.followed_by) ?? bool(legacy.followed_by),
     blocking: bool(rel.blocking) ?? bool(legacy.blocking),
@@ -78,6 +78,24 @@ export function extractUsers(json) {
     }
     for (const child of Object.values(node)) {
       if (child && typeof child === 'object') stack.push(child)
+    }
+  }
+  return [...found.values()]
+}
+
+// X's web app (TanStack Start) renders a page's first data into the HTML as
+// inline scripts: the API responses sit inside as JSON-in-a-string literals.
+// Decodes every such literal that mentions a user and extracts its accounts.
+const STRING_LITERAL = /"((?:[^"\\\n]|\\.)*)"/g
+export function extractUsersFromScript(source) {
+  const found = new Map()
+  for (const [, literal] of String(source).matchAll(STRING_LITERAL)) {
+    if (!literal.includes('rest_id')) continue
+    let json
+    try { json = JSON.parse(JSON.parse(`"${literal}"`)) } catch { continue }
+    for (const user of extractUsers(json)) {
+      const prev = found.get(user.id)
+      found.set(user.id, prev ? merge(prev, user) : user)
     }
   }
   return [...found.values()]

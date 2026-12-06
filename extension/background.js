@@ -21,7 +21,7 @@ import './locales/ja.js'
 import './locales/ko.js'
 import './locales/tr.js'
 import './locales/zh.js'
-import { extractUsers } from './lib/extract-users.js'
+import { extractUsers, extractUsersFromScript } from './lib/extract-users.js'
 import { dedupeItems, isQueued, itemKey, queueKeys } from './lib/user-list.js'
 
 // Rate limits: X publishes no limit for blocking. Heavy blockers report being
@@ -96,6 +96,16 @@ function isCapturable(url) {
     return API_URL_RE.test(u.href) && !PRIVATE_OPS.test(u.pathname.split('/').pop() ?? '')
   } catch {
     return false
+  }
+}
+
+// Accounts from the page's own inline data (see extractUsersFromScript).
+function collectFromScript(text) {
+  try {
+    const users = extractUsersFromScript(text)
+    if (users.length) bufferUsers(users)
+  } catch {
+    // Unexpected shape; nothing to collect.
   }
 }
 
@@ -1010,6 +1020,10 @@ onMessage((msg, sender) => {
         msg.text.length <= MAX_BODY && isCapturable(msg.url)) {
         collectFromText(msg.text)
       }
+      return undefined
+    }
+    if (msg.type === 'capture:script') {
+      if (typeof msg.text === 'string' && msg.text.length <= MAX_BODY) collectFromScript(msg.text)
       return undefined
     }
     if (msg.type === 'page:massBlock') return massQueue(sender.tab.id, msg.items)

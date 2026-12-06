@@ -11,6 +11,30 @@
   const pending = new Map()
   let seq = 0
 
+  // X renders a page's first data (a list's first accounts) into the HTML as
+  // inline scripts that delete themselves once run, so no network request
+  // carries it. The observer sees each script as the parser inserts it; the
+  // background keeps only the accounts in it.
+  // The parser may insert a script before its text is complete, so a script is
+  // read when it removes itself (or, if it stays, once the document is parsed).
+  const scripts = new Set()
+  const sent = new WeakSet()
+  const readScript = (node) => {
+    scripts.delete(node)
+    if (sent.has(node)) return
+    const text = node.textContent
+    if (!text || !text.includes('rest_id')) return
+    sent.add(node)
+    browser.runtime.sendMessage({ type: 'capture:script', text }).catch(() => {})
+  }
+  new MutationObserver((records) => {
+    for (const { addedNodes, removedNodes } of records) {
+      for (const node of addedNodes) if (node.nodeName === 'SCRIPT' && !node.src) scripts.add(node)
+      for (const node of removedNodes) if (node.nodeName === 'SCRIPT' && !node.src) readScript(node)
+    }
+  }).observe(document, { childList: true, subtree: true })
+  document.addEventListener('DOMContentLoaded', () => { for (const node of [...scripts]) readScript(node) })
+
   window.addEventListener('message', (ev) => {
     if (ev.source !== window || ev.origin !== location.origin) return
     const msg = ev.data
