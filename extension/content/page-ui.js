@@ -983,8 +983,19 @@
       return { loaded, ended, total: listTotal != null ? compact(listTotal) : null }
     }
 
+    // X tells us how big a followers/following list is. Once that many accounts
+    // are in, nothing is left to fetch: end at once instead of sitting in
+    // "Loading" while the collector waits out its end-of-list check.
+    function finishIfComplete() {
+      if (!scrolling || listTotal == null || pageHandles.size < listTotal) return
+      listEnded = true
+      const loaded = pageHandles.size
+      stopLoading()
+      toast(t('panel.toast.listLoaded', { n: loaded }))
+    }
+
     function startLoading() {
-      if (scrolling) return
+      if (scrolling || listState().ended) return
       scrolling = true
       update()
       setScrolling(true, (reachedEnd) => {
@@ -1133,6 +1144,7 @@
 
     function update() {
       if (!alive) { host.remove(); return }
+      finishIfComplete()
       wrap.dataset.theme = document.documentElement.dataset.xbTheme ?? 'light'
       localizeStatic()
       const n = candidates().length

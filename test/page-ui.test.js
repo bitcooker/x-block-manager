@@ -764,6 +764,32 @@ test('the panel says how much of the list is loaded and can load the rest', asyn
   assert.match(page.shadow().querySelector('.toasts').textContent, /All 2 accounts in this list loaded/)
 })
 
+test('load all ends as soon as the list total is reached', async () => {
+  const page = await load(`<main>${cell('alice')}</main>`, {
+    respond: (m) => {
+      if (m.type === 'page:lookup' && m.screenNames.includes('target')) return { target: { followers: 2 } }
+      return respondReview(m)
+    },
+  })
+  await page.click('.fab')
+  await sleep(300)
+  assert.equal(page.shadow().querySelector('.sub').textContent, '1 loaded of ~2Load all')
+
+  await page.click('.sub .btn-xs')
+  assert.equal(page.scroll().on, true)
+
+  // The last follower arrives: the total is reached, so loading ends without
+  // waiting on the collector's end-of-list check.
+  const row = page.document.createElement('div')
+  row.innerHTML = cell('bob')
+  page.document.querySelector('main').append(row)
+  await page.mutate([{ type: 'childList', target: row, addedNodes: [row] }])
+  await sleep(300)
+  assert.equal(page.scroll().on, false)
+  assert.equal(page.shadow().querySelector('.sub').textContent, '✓All 2 loaded')
+  assert.match(page.shadow().querySelector('.toasts').textContent, /All 2 accounts in this list loaded/)
+})
+
 test('accounts loaded by scrolling show up in the counts, even when minimized', async () => {
   const page = await load(`<main>${cell('alice')}</main>`, { respond: respondReview })
   const fab = () => page.shadow().querySelector('.fab')

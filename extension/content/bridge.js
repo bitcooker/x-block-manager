@@ -154,63 +154,138 @@
   // ---- auto-scroll collector ----------------------------------------------
 
   let scrolling = false
+  // Set while a step is waiting, so Stop ends that wait at once.
+  let settling = null
+  // The container found last time; resolving it costs style lookups on every
+  // element of a loaded list, which is what made Load all crawl.
+  let scrollCache = null
+  // List rows always link to a profile; this spots a freshly loaded batch
+  // without relying on X's test ids, which come and go.
+  const PROFILE_LINK = 'a[href^="/"]'
 
-  function scrollTarget() {
-    // A list opened in a modal (list members/followers) scrolls inside the modal.
-    const dialog = [...document.querySelectorAll('[role="dialog"]')].pop()
-    if (dialog) {
-      let best = null
-      for (const el of dialog.querySelectorAll('*')) {
-        const oy = getComputedStyle(el).overflowY
-        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 50 &&
-          (!best || el.scrollHeight > best.scrollHeight)) best = el
+  function looksLikeRow(node) {
+    if (node?.nodeType !== 1) return false
+    if (node.matches?.('article')) return true
+    const href = node.querySelector?.(PROFILE_LINK)?.getAttribute('href') ?? ''
+    return /^\/[A-Za-z0-9_]{1,15}\/?$/.test(href)
+  }
+
+  function isScroller(el) {
+    if (!el || el.nodeType !== 1) return false
+    // The page itself is the usual scroller on X; its overflow is 'visible'.
+    if (el === document.scrollingElement || el === document.documentElement) return el.scrollHeight > el.clientHeight + 50
+    if (el.scrollHeight <= el.clientHeight + 50) return false
+    const oy = getComputedStyle(el).overflowY
+    return oy === 'auto' || oy === 'scroll'
+  }
+
+  // Walk up from a rendered row to the box that scrolls it: a handful of
+  // parents instead of a style lookup for every element in the column.
+  function scrollerAround(scope) {
+    const links = scope.querySelectorAll(PROFILE_LINK)
+    for (let i = links.length - 1; i >= 0 && i >= links.length - 8; i--) {
+      for (let el = links[i].parentElement; el && el !== scope.parentElement; el = el.parentElement) {
+        if (isScroller(el)) return el
       }
-      if (best) return best
     }
-    const root = document.scrollingElement ?? document.documentElement
-    if (root.scrollHeight > root.clientHeight + 50) return root
-    let best = root
-    for (const el of document.querySelectorAll('main, main *, [role="main"], [role="main"] *')) {
+    return null
+  }
+
+  // Fallback for a page with no rows yet: the tallest scrollable box.
+  function largestScroller(scope) {
+    let best = null
+    for (const el of scope.querySelectorAll('*')) {
+      if (el.scrollHeight <= (best ? best.scrollHeight : el.clientHeight)) continue
       const oy = getComputedStyle(el).overflowY
-      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > best.scrollHeight) best = el
+      if (oy === 'auto' || oy === 'scroll') best = el
     }
     return best
   }
 
-  // Scroll one screenful, then wait for X to append more rows. Polling beats a
-  // fixed pause: fast when X answers quickly, patient when it is slow.
-  async function scrollStep(el, budget = 2000) {
-    const height = el.scrollHeight
-    const top = el.scrollTop
-    el.scrollBy({ top: el.clientHeight * 0.9 })
-    const deadline = Date.now() + budget
-    while (scrolling && Date.now() < deadline) {
-      await sleep(120)
-      if (el.scrollHeight > height) return 'grew'
+  function scrollTarget() {
+    if (scrollCache?.isConnected && isScroller(scrollCache)) return scrollCache
+    scrollCache = null
+    // A list opened in a modal (list members/followers) scrolls inside the modal.
+    const dialog = [...document.querySelectorAll('[role="dialog"]')].pop()
+    if (dialog) {
+      const found = scrollerAround(dialog) ?? largestScroller(dialog)
+      if (found) return (scrollCache = found)
     }
-    // No new rows and the page did not move: probably the end of the list.
-    return el.scrollTop <= top && el.scrollHeight === height ? 'end' : 'idle'
+    const root = document.scrollingElement ?? document.documentElement
+    if (root.scrollHeight > root.clientHeight + 50) return (scrollCache = root)
+    const main = document.querySelector('main, [role="main"]') ?? document.body
+    return (scrollCache = scrollerAround(main) ?? largestScroller(main) ?? root)
+  }
+
+  // 'instant' overrides any CSS smooth scrolling on X's containers; an animated
+  // scroll would still be moving while the next step measures it.
+  const jumpTo = (el, top) => el.scrollTo({ top, behavior: 'instant' })
+
+  // Resolves as soon as X puts more rows in the scroller, or after `budget` ms.
+  // Mutations wake it within a frame (and still fire in a background tab, where
+  // timers are throttled); the timer is only the give-up budget.
+  function waitForRows(el, height, budget) {
+    const scope = el === document.scrollingElement || el === document.documentElement ? document.body : el
+    const grew = () => el.scrollHeight > height
+    if (!scrolling || grew()) return Promise.resolve(scrolling)
+    return new Promise((resolve) => {
+      let done = false
+      const finish = (ok) => {
+        if (done) return
+        done = true
+        clearTimeout(timer)
+        clearInterval(poll)
+        obs.disconnect()
+        settling = null
+        resolve(ok)
+      }
+      const check = (records) => {
+        if (grew()) return finish(true)
+        // A virtualised list can swap rows without changing the height.
+        for (const r of records ?? []) {
+          for (const n of r.addedNodes) if (looksLikeRow(n)) return finish(true)
+        }
+      }
+      const obs = new MutationObserver(check)
+      obs.observe(scope, { childList: true, subtree: true })
+      // Growth inside reused nodes inserts nothing, so keep a slow poll too.
+      const poll = setInterval(() => { if (grew()) finish(true) }, 100)
+      const timer = setTimeout(() => finish(false), budget)
+      settling = () => finish(false)
+    })
   }
 
   async function autoScroll(onDone) {
     if (scrolling) return
     scrolling = true
-    let idle = 0
+    let misses = 0
     let reachedEnd = false
     try {
-      while (scrolling && idle < 6) {
+      while (scrolling) {
         const el = scrollTarget()
-        // Reaching the bottom is also what makes X load the next batch, so give
-        // a suspected end one patient retry before stopping.
-        let step = await scrollStep(el)
-        if (step === 'end') step = await scrollStep(el, 4000)
-        if (step === 'end') { reachedEnd = true; break }
-        idle = step === 'grew' ? 0 : idle + 1
+        const height = el.scrollHeight
+        const bottom = Math.max(0, height - el.clientHeight)
+        if (bottom - el.scrollTop > 8) {
+          // Rows are already rendered below the fold: move through them without
+          // waiting on the network, just enough for X to mount the next screen.
+          jumpTo(el, Math.min(el.scrollTop + el.clientHeight * 0.9, bottom))
+          await waitForRows(el, height, 60)
+          misses = 0
+          continue
+        }
+        // At the end of what is loaded, which is also what makes X fetch the
+        // next batch. The first attempt scrolls for real; the retry only fires a
+        // scroll event, so nothing on the page jumps while the end is confirmed.
+        if (misses) el.dispatchEvent(new Event('scroll'))
+        else jumpTo(el, bottom)
+        const grew = await waitForRows(el, height, misses ? 2400 : 1200)
+        if (!scrolling) break
+        if (grew) misses = 0
+        else if (++misses >= 2) { reachedEnd = true; break }
       }
-      // Several screens with nothing new also means X has nothing more to show.
-      if (idle >= 6) reachedEnd = true
     } finally {
       scrolling = false
+      settling = null
       onDone?.(reachedEnd)
     }
   }
@@ -222,7 +297,7 @@
     callMain,
     setScrolling(on, onDone) {
       if (on) autoScroll(onDone)
-      else scrolling = false
+      else { scrolling = false; settling?.() }
     },
   }
 
@@ -248,7 +323,7 @@
         return Promise.resolve({ ok: true })
       case 'tab:scroll':
         if (msg.on) autoScroll()
-        else scrolling = false
+        else { scrolling = false; settling?.() }
         return Promise.resolve({ ok: true, scrolling: Boolean(msg.on) })
       default:
         return undefined
