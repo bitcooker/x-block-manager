@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The extension on recorded copies of x.com's pages: deterministic, no login,
+// no network, so it can gate a release. When X changes its UI, re-record
+// (npm run e2e:record); a failure here then says what the extension must adapt to.
+import { test, expect } from '@playwright/test'
+import { session as ctx, shadow, openPanel, blockButtons, rowActions, background } from '../support.mjs'
+import { startMock, stopMock, openMock } from './support.mjs'
+import { pages } from './pages.mjs'
+
+test.beforeAll(startMock)
+test.afterAll(stopMock)
+test.beforeEach(() => { ctx.errors.length = 0 })
+test.afterEach(() => { expect(ctx.errors, 'errors thrown by extension scripts').toEqual([]) })
+
+const lists = pages.filter((p) => p.ready.includes('li'))
+
+async function review(page) {
+  await openPanel(page)
+  await shadow(page, '.panel .btn-danger').click()
+  const dialog = shadow(page, '[role="dialog"]')
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+for (const { name, url } of lists) {
+  test.describe(name, () => {
+    test('every row gets a Block button, beside X\'s own button', async () => {
+      const page = await openMock(url)
+      const rows = rowActions(page)
+      await expect(blockButtons(page).first()).toBeVisible({ timeout: 15_000 })
+      const n = await rows.count()
+      expect(n).toBeGreaterThan(3)
+      await expect(blockButtons(page)).toHaveCount(await blockButtons(page).count()) // settled
+      // One per row in the list; the sidebar may add its own.
+      expect(await blockButtons(page).count()).toBeGreaterThanOrEqual(n)
+      expect(await page.locator('nav .xb-pill, nav .xb-icon, header .xb-pill, header .xb-icon').count()).toBe(0)
+      await page.close()
+    })
+
+    test('the panel reviews exactly the rows of the list', async () => {
+      const page = await openMock(url)
+      await expect(blockButtons(page).first()).toBeVisible({ timeout: 15_000 })
+      const inList = await rowActions(page).count()
+      const dialog = await review(page)
+      const handles = await dialog.locator('a.hd').evaluateAll((els) => els.map((e) => e.textContent))
+      expect(handles.length).toBe(inList)
+      expect(new Set(handles).size).toBe(handles.length)
+      await page.close()
+    })
+  })
+}
+
+test('verified followers: the verified flag comes from the page\'s inline data', async () => {
+  const page = await openMock('/' + (pages.find((p) => p.name === 'verified_followers').url.split('/')[1]) + '/verified_followers')
+  await expect(blockButtons(page).first()).toBeVisible({ timeout: 15_000 })
+  const dialog = await review(page)
+  await dialog.getByText('Hide verified').click()
+  await expect(dialog).toContainText(/hide every account|Nothing to review/i)
+  await page.close()
+})
+
+test('Select all, unticking and Cancel', async () => {
+  const page = await openMock(lists[0].url)
+  await expect(blockButtons(page).first()).toBeVisible({ timeout: 15_000 })
+  const dialog = await review(page)
+  const all = dialog.getByLabel('Select all')
+  const boxes = dialog.locator('input[type="checkbox"]:not(label:has-text("Select all") input)')
+  const total = await boxes.count()
+  const ticked = () => boxes.evaluateAll((els) => els.filter((e) => e.checked).length)
+  await all.check()
+  expect(await ticked()).toBe(total)
+  await all.uncheck()
+  expect(await ticked()).toBe(0)
+  await all.check()
+  await boxes.nth(0).uncheck()
+  await expect(dialog.getByRole('button', { name: /^Block \d+$/ })).toContainText(String(total - 1))
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await background({ type: 'state:get' })).counts.queue).toBe(0)
+  await page.close()
+})
+
+test('the panel is not re-created on updates (no blink)', async () => {
+  const page = await openMock(lists[0].url)
+  await expect(blockButtons(page).first()).toBeVisible({ timeout: 15_000 })
+  const panel = await openPanel(page)
+  await panel.evaluate((el) => {
+    window.__xbSwaps = 0
+    new MutationObserver((r) => { window.__xbSwaps += r.length }).observe(el.parentNode, { childList: true })
+  })
+  // Adding a row makes the extension update its panel.
+  await page.evaluate(() => {
+    const li = document.querySelector('main li')
+    li.parentNode.append(li.cloneNode(true))
+  })
+  await page.waitForTimeout(1500)
+  expect(await page.evaluate(() => window.__xbSwaps)).toBe(0)
+  await page.close()
+})
+
+test('the home timeline gets no panel without a list', async () => {
+  const page = await openMock('/home')
+  await page.waitForTimeout(2000)
+  await expect(shadow(page, '.panel')).toHaveCount(0)
+  await page.close()
+})

@@ -25,13 +25,13 @@ export async function buildExtension() {
 
 // X refuses headless browsers (HTTP error on every page), so the suite runs
 // headed; on a display-less machine wrap it in xvfb-run.
-export async function launch({ headless = false } = {}) {
+export async function launch({ headless = false, profile = profileDir } = {}) {
   // Chrome keeps running the extension's old service worker from the profile's
   // cache when the code changed; drop it so each run tests the fresh build.
   for (const dir of ['Service Worker', 'Extension Scripts']) {
-    await rm(path.join(profileDir, 'Default', dir), { recursive: true, force: true })
+    await rm(path.join(profile, 'Default', dir), { recursive: true, force: true })
   }
-  const context = await chromium.launchPersistentContext(profileDir, {
+  const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
     headless,
     viewport: { width: 1280, height: 900 },
@@ -49,9 +49,9 @@ export const loggedIn = (page) => !/\/(i\/flow|login|logout)/.test(page.url()) &
 
 
 export const session = {}
-export async function startSession() {
+export async function startSession(options) {
   await buildExtension()
-  Object.assign(session, await launch())
+  Object.assign(session, await launch(options))
   session.errors = []
   const watch = (page) => page.on('pageerror', (e) => {
     if (String(e.stack ?? e).includes('chrome-extension://')) session.errors.push(`${page.url()}: ${e.message}`)
