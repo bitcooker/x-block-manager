@@ -97,7 +97,7 @@ only after X confirms the block.
 The product is **X Block Manager** (shown in the UI and on the stores); the
 repository is `bitcooker/x-block-manager`. A few identifiers keep the old
 `x-blocker` name on purpose and must not change: the Firefox ID
-`x-blocker@bitcooker` and AMO address, the `source: 'x-blocker'` value stored in
+`x-blocker@bitcooker` (the AMO address is `x-block-manager`; updates follow the ID, not the address), the `source: 'x-blocker'` value stored in
 users' block history, the `x-blocker:takeover` event (an updated copy of the
 extension uses it to replace the old one on an open tab) and the internal
 `__x_blocker__` message tag.
@@ -133,4 +133,4 @@ git push origin main && git push origin vX.Y.Z
 
 Pushing the tag runs the Release workflow: it creates the GitHub Release and
 submits the Firefox build to addons.mozilla.org (needs the `AMO_JWT_ISSUER` and
-`AMO_JWT_SECRET` secrets). The Firefox ID `x-blocker@bitcooker` must never change.
+`AMO_JWT_SECRET` secrets). The Firefox ID `x-blocker@bitcooker` must never change (the AMO address may).

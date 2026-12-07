@@ -76,7 +76,7 @@ sends, including the limits of its private-operation filter.
 ## Install
 
 **Firefox (140+):** install from
-[addons.mozilla.org](https://addons.mozilla.org/firefox/addon/x-blocker/).
+[addons.mozilla.org](https://addons.mozilla.org/firefox/addon/x-block-manager/).
 Updates arrive automatically.
 
 **Chrome, Edge, Brave, Vivaldi, Opera:** the Chrome Web Store listing is
