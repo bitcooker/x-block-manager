@@ -41,7 +41,7 @@ test.describe('page-level request code', () => {
     await page.close()
   })
 
-  test('resolves a handle to its ID (operation ID discovery, bearer and request signing)', async () => {
+  test('resolves a handle to its ID (operation ID and bearer discovery)', async () => {
     const page = await open('/home')
     const r = await callMain(page, 'resolve', { screenName: LIST_USER })
     expect(r.ok, JSON.stringify(r.error)).toBe(true)

@@ -8,23 +8,26 @@ const source = await readFile(new URL('../extension/content/main-world.js', impo
 const ENTRY = 'https://abs.twimg.com/x-web/x-web/entry-client-abc.js'
 const STARTUP = 'https://abs.twimg.com/x-web/x-web/assets/startup-def.js'
 const BLOCK_CHUNK = 'https://abs.twimg.com/x-web/x-web/assets/block-user-XyZ12.js'
+const SIGN_CHUNK = 'https://abs.twimg.com/x-web/x-web/assets/sign.abc-def.js'
 
 function createPage(apiHandler) {
   const listeners = []
   let pageWindow
   const requests = []
+  const warnings = []
   const assets = {
     [ENTRY]: 'import"./assets/startup-def.js";m.f=["assets/block-user-XyZ12.js"]',
     [STARTUP]: 'n.set(`Authorization`,`Bearer AAAAAAAAAAAAAAAAAAAAAtestBearer%3Dxyz`);' +
       'params:{id:`resolveId1`,metadata:{},name:`intentFollowUserByScreenNameQuery`,operationKind:`query`}',
     [BLOCK_CHUNK]: 'params:{id:`blockId9`,metadata:{},name:`blockUserMutation`,operationKind:`mutation`}',
+    [SIGN_CHUNK]: '/* X signing module */',
   }
   const ctx = {
-    console: { warn() {}, log() {}, error() {} },
+    console: { warn(...args) { warnings.push(args) }, log() {}, error() {} },
     URL, URLSearchParams, Headers, Object, JSON, Promise, RegExp, Error, String, Number, Boolean,
     location: { origin: 'https://x.com' },
     sessionStorage: { getItem: () => null, setItem() {} },
-    performance: { getEntriesByType: () => [{ name: STARTUP }] },
+    performance: { getEntriesByType: () => [{ name: STARTUP }, { name: SIGN_CHUNK }] },
     document: {
       cookie: 'ct0=csrf123; twid=u%3D777',
       documentElement: { lang: 'en' },
@@ -56,7 +59,7 @@ function createPage(apiHandler) {
     })
     ctx.postMessage({ __x_blocker__: 'request', id, cmd, args })
   })
-  return { call, requests }
+  return { call, requests, warnings }
 }
 
 test('block discovers the mutation id from a lazy chunk and sends the x-web request', async () => {
@@ -72,6 +75,8 @@ test('block discovers the mutation id from a lazy chunk and sends the x-web requ
   assert.deepEqual(JSON.parse(req.init.body), { queryId: 'blockId9', variables: { targetUserId: '123' } })
   assert.equal(req.init.headers.get('x-csrf-token'), 'csrf123')
   assert.equal(req.init.headers.get('authorization'), 'Bearer AAAAAAAAAAAAAAAAAAAAAtestBearer%3Dxyz')
+  assert.equal(req.init.headers.has('x-client-transaction-id'), false)
+  assert.deepEqual(page.warnings, [])
 })
 
 test('resolve uses the screen-name query', async () => {
@@ -107,6 +112,7 @@ test('unblock posts the account ID to the REST unblock endpoint', async () => {
   assert.equal(req.url, 'https://api.x.com/1.1/blocks/destroy.json')
   assert.equal(req.init.method, 'POST')
   assert.equal(req.init.headers.get('content-type'), 'application/x-www-form-urlencoded')
+  assert.equal(req.init.headers.has('x-client-transaction-id'), false)
   assert.equal(req.init.body, 'user_id=123')
 
   const limited = createPage(() => ({ status: 429, body: {} }))

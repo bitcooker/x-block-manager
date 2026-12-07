@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Runs in the page's MAIN world on x.com. It never patches page globals; it
 // only answers commands from the isolated bridge (content/bridge.js) and
-// performs API calls exactly like the x-web client does, reusing X's own
-// request-signing module for the x-client-transaction-id header.
+// performs API calls using the signed-in X session.
 (() => {
   'use strict'
 
@@ -22,7 +21,6 @@
   const OP_CHUNK_HINTS = {
     blockUserMutation: /block-user-[\w-]+\.js/,
   }
-  const SIGN_CHUNK_RE = /sign\.[A-Za-z0-9]+-[\w-]+\.js/
   const XWEB_SCRIPT_RE = /^https:\/\/abs\.twimg\.com\/x-web\/.+\.js(?:\?|$)/
 
   const nativeFetch = window.fetch.bind(window)
@@ -117,28 +115,6 @@
     return bearerPromise
   }
 
-  let signerPromise
-  function signer() {
-    signerPromise ??= (async () => {
-      let url = loadedScriptUrls().find((u) => SIGN_CHUNK_RE.test(u))
-      url ??= await searchLoadedScripts((t) => {
-        const m = SIGN_CHUNK_RE.exec(t)
-        return m ? chunkUrl(m[0]) : undefined
-      })
-      if (!url) throw new Error('Could not locate X request-signing module')
-      // Only ever load X's own first-party signing chunk into X's own page.
-      if (!/^https:\/\/abs\.twimg\.com\/x-web\/[\w/-]+\/sign\.[A-Za-z0-9]+-[\w-]+\.js$/.test(url)) {
-        throw new Error('Unexpected signing module URL: ' + url)
-      }
-      const mod = await import(url)
-      const sign = await mod.default()
-      if (typeof sign !== 'function') throw new Error('Unexpected signing module shape')
-      return sign
-    })()
-    signerPromise.catch(() => { signerPromise = undefined })
-    return signerPromise
-  }
-
   class ApiError extends Error {
     constructor(code, message, extra = {}) {
       super(message)
@@ -162,12 +138,6 @@
       'x-twitter-auth-type': 'OAuth2Session',
       'x-twitter-client-language': document.documentElement.lang || 'en',
     })
-    try {
-      const sign = await signer()
-      headers.set('x-client-transaction-id', await sign(url.pathname, method))
-    } catch (e) {
-      console.warn('[x-blocker] transaction id unavailable:', e)
-    }
     const res = await nativeFetch(url.href, {
       method,
       headers,
