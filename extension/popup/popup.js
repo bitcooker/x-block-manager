@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Toolbar popup: a remote control. The queue (what, how far, how long, pause),
-// the safety limits, and what X Blocker can do on the current tab.
+// the safety limits, and what X Block Manager can do on the current tab.
 import { send, stateLabel, onStateChange, hydrateIcons, fmtNum, fmtDuration, t } from '../lib/dom.js'
 import { browser } from '../lib/compat.js'
 

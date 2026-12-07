@@ -333,7 +333,7 @@ test('an imported handle that is out of date does not get past the Never block l
     runner: { state: 'running', tabId: 7, lastBeat: Date.now() },
     queue: [{ id: '5', screenName: 'oldname', batch: 'b1', addedAt: 1, tries: 0 }],
   })
-  // X Blocker has since seen account 5 under its new handle.
+  // X Block Manager has since seen account 5 under its new handle.
   await send(response(user('5', 'friend'), user('6', 'newname')))
   await sleep(1300)
   const check = await send({ type: 'runner:check', item: { id: '5', screenName: 'oldname' } })

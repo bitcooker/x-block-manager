@@ -1101,7 +1101,7 @@ function runnerStuck(r) {
   return !runnerAlive(r) || (r.state === 'cooldown' && Date.now() >= r.cooldownUntil + 5_000)
 }
 
-// A run X Blocker paused itself (no x.com tab could take it) is retried every
+// A run X Block Manager paused itself (no x.com tab could take it) is retried every
 // couple of minutes, so it continues once a tab is back. Only the user's own
 // Pause stops it for good.
 const RETRY_PAUSED_MS = 2 * 60_000

@@ -1,6 +1,6 @@
-# X Blocker privacy policy
+# X Block Manager privacy policy
 
-X Blocker is an independent browser extension for reviewing and blocking
+X Block Manager is an independent browser extension for reviewing and blocking
 accounts on X. It does not have a developer-operated server, analytics, or
 advertising. This policy describes the extension, not X itself.
 
@@ -48,11 +48,11 @@ receives these requests under its own privacy practices.
 The extension does not send account data to a developer-operated server or sell
 it. You can choose to export and share account lists yourself.
 
-X Blocker's use and transfer of information complies with the
+X Block Manager's use and transfer of information complies with the
 [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies/),
 including its [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use/).
 
 ## Contact
 
 For privacy questions or requests, use the
-[X Blocker issue tracker](https://github.com/bitcooker/x-blocker/issues).
+[X Block Manager issue tracker](https://github.com/bitcooker/x-blocker/issues).

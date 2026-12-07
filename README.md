@@ -1,15 +1,15 @@
-# X Blocker
+# X Block Manager
 
 Mass-block accounts on X (Twitter), safely. A browser extension for **Firefox**
 and **Chrome**.
 
-X Blocker is an independent project and is not affiliated with or endorsed by X Corp.
+X Block Manager is an independent project and is not affiliated with or endorsed by X Corp.
 
 ## Features
 
 - **Block a whole list.** Open followers, following, likes, reposts, quotes,
   replies, search results, list members or followers, or community members on
-  x.com. The X Blocker panel at the bottom offers **Review**: you see exactly
+  x.com. The X Block Manager panel at the bottom offers **Review**: you see exactly
   that list's accounts, untick anyone you want to keep, and block the rest.
   Prefer no review? Turn off **Require review before blocking a list** in
   Settings and the button becomes **Block**, which queues everyone in the list
@@ -94,7 +94,7 @@ reload icon on the extension's card. Your settings and data are kept.
 
 1. Log in to x.com and open a list of accounts, for example someone's followers,
    the likes on a post, or a list's members.
-2. Open the X Blocker panel at the bottom of the page and press **Review**.
+2. Open the X Block Manager panel at the bottom of the page and press **Review**.
 3. Untick anyone you want to keep and press **Block**.
 
 Accounts are blocked in the background while you keep browsing; just keep one

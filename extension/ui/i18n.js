@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// X Blocker translations: one small loader shared by the background, the
+// X Block Manager translations: one small loader shared by the background, the
 // dashboard, the toolbar popup and the in-page UI on x.com.
 //
 // The browser's own extension i18n follows the browser language only and can't
@@ -86,7 +86,7 @@
     }
     // In right-to-left text every value is isolated, numbers included: Persian
     // digits count as "European numbers" to the bidi algorithm, so after Latin
-    // text ("X Blocker، ۶") they would otherwise join the left-to-right run.
+    // text ("X Block Manager، ۶") they would otherwise join the left-to-right run.
     return entry.replace(/\{(\w+)\}/g, (m, k) => {
       if (!(k in params)) return m
       const v = params[k]

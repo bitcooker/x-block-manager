@@ -56,7 +56,7 @@ the Chrome manifest also declares api.x.com, where X account requests are made.
 Review the necessity of each declared permission before submission.
 
 Reviewer instructions: sign in to a dedicated X test account, open a profile's
-followers or verified followers, expand the X Blocker panel, and choose Review.
+followers or verified followers, expand the X Block Manager panel, and choose Review.
 The toolbar popup opens the dashboard, where the queue and settings are visible.
 Provide test credentials only through the store's reviewer instructions, never
 in the repository. Do not ask reviewers to block real accounts without a
@@ -116,7 +116,7 @@ nothing half-released behind.
 
 ```sh
 node scripts/version.mjs minor          # or patch / major / X.Y.Z
-git commit -am "chore(release): vX.Y.Z" && git tag -a vX.Y.Z -m "X Blocker vX.Y.Z"
+git commit -am "chore(release): vX.Y.Z" && git tag -a vX.Y.Z -m "X Block Manager vX.Y.Z"
 git push origin main && git push origin vX.Y.Z
 ```
 

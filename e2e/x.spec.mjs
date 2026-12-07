@@ -93,7 +93,7 @@ for (const what of ['likes', 'reposts', 'quotes']) {
 test('popup opens and shows the extension UI', async () => {
   const page = await ctx.context.newPage()
   await page.goto(`chrome-extension://${ctx.extensionId}/popup/popup.html`)
-  await expect(page.locator('.head h1')).toHaveText('X Blocker')
+  await expect(page.locator('.head h1')).toHaveText('X Block Manager')
   await page.close()
 })
 

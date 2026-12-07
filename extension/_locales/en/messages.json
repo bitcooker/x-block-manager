@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "X Blocker"
+    "message": "X Block Manager"
   },
   "extDescription": {
     "message": "Mass block X (Twitter) accounts from followers, likes, replies, searches or imports. Review first, undo anytime, private."

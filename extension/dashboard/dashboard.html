@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>X Blocker</title>
+  <title>X Block Manager</title>
   <link rel="icon" href="../icons/icon.svg">
   <script src="../ui/tokens.js"></script>
   <script src="../ui/i18n.js"></script>
@@ -27,7 +27,7 @@
     <aside class="sidebar">
       <a class="brand" href="#home">
         <img src="../icons/icon.svg" alt="" width="32" height="32">
-        <span>X Blocker</span>
+        <span>X Block Manager</span>
         <small id="version" class="version"></small>
       </a>
       <nav id="tabs" data-i18n-attr="aria-label:dash.nav.sections" aria-label="Sections">
@@ -54,14 +54,14 @@
         <header class="panel-head">
           <div>
             <h1 data-i18n="dash.home.title">Home</h1>
-            <p class="muted" data-i18n="dash.home.intro">When you block a list on x.com, it's added here as a batch. X Blocker works through it in the background, one account at a time.</p>
+            <p class="muted" data-i18n="dash.home.intro">When you block a list on x.com, it's added here as a batch. X Block Manager works through it in the background, one account at a time.</p>
           </div>
           <button id="open-import" class="btn btn-sm"><i data-icon="import"></i><span data-i18n="dash.home.import">Import a list</span></button>
         </header>
 
         <div id="legacy" class="card notice" hidden>
           <div class="grow"><b id="legacy-title" data-i18n="dash.legacy.titleGeneric">Accounts from your old Collected list</b>
-            <span class="muted" data-i18n="dash.legacy.text">X Blocker no longer keeps a Collected list. Choose what to do with the accounts that were still in it.</span></div>
+            <span class="muted" data-i18n="dash.legacy.text">X Block Manager no longer keeps a Collected list. Choose what to do with the accounts that were still in it.</span></div>
           <div class="row">
             <button id="legacy-discard" class="btn btn-sm" data-i18n="dash.legacy.discard">Discard</button>
             <button id="legacy-queue" class="btn btn-sm btn-danger" data-i18n="dash.legacy.queue">Queue for blocking</button>
@@ -116,7 +116,7 @@
         <header class="panel-head">
           <div>
             <h1 data-i18n="dash.import.title">Import a list</h1>
-            <p class="muted" data-i18n-html="dash.import.intro">Paste @handles, profile links or account IDs (<code>id:12345</code>), one per line or separated by commas. You can also choose a .txt or .csv file, including a Blocked or Queue export from X Blocker. Everything you add is queued as one batch.</p>
+            <p class="muted" data-i18n-html="dash.import.intro">Paste @handles, profile links or account IDs (<code>id:12345</code>), one per line or separated by commas. You can also choose a .txt or .csv file, including a Blocked or Queue export from X Block Manager. Everything you add is queued as one batch.</p>
           </div>
         </header>
         <div class="card import-card">
@@ -168,7 +168,7 @@
         <header class="panel-head">
           <div>
             <h1 data-i18n="dash.blocked.title">Blocked</h1>
-            <p class="muted" data-i18n="dash.blocked.intro">Everyone X Blocker has blocked, plus accounts it found you had already blocked. Select accounts here to unblock them, or undo a whole batch on the Batches page.</p>
+            <p class="muted" data-i18n="dash.blocked.intro">Everyone X Block Manager has blocked, plus accounts it found you had already blocked. Select accounts here to unblock them, or undo a whole batch on the Batches page.</p>
           </div>
           <div class="row">
             <button id="b-export" class="btn btn-sm" title="Download a CSV with IDs and @handles. You can import it here or share it." data-i18n-attr="title:dash.exportHint"><i data-icon="download"></i><span data-i18n="dash.export">Export</span></button>
@@ -204,7 +204,7 @@
         <form id="settings" class="settings">
           <h2 data-i18n="dash.settings.language">Language</h2>
           <div class="card list">
-            <label class="setting"><div><b data-i18n="dash.settings.language">Language</b><span data-i18n="dash.settings.languageHint">Changes the language of X Blocker. Reload x.com tabs to update the panel there.</span></div>
+            <label class="setting"><div><b data-i18n="dash.settings.language">Language</b><span data-i18n="dash.settings.languageHint">Changes the language of X Block Manager. Reload x.com tabs to update the panel there.</span></div>
               <select name="language" class="input select"><option value="auto" data-i18n="dash.settings.languageAuto">Automatic (browser language)</option></select></label>
           </div>
 
@@ -236,14 +236,14 @@
           <div class="card list">
             <label class="setting"><div><b data-i18n="dash.settings.delay">Delay between blocks</b><span data-i18n="dash.settings.delayHint">How long to wait after each block. At least 2 seconds. Default: 4 seconds.</span></div><span class="field"><input name="delaySec" type="number" min="2" max="600" step="0.5" inputmode="decimal"><span class="unit" data-i18n="dash.unit.sec">s</span></span></label>
             <label class="setting"><div><b data-i18n="dash.settings.jitter">Random extra delay</b><span data-i18n="dash.settings.jitterHint">Adds a random wait of up to this long, so blocks don't follow a fixed rhythm. Default: 4 seconds.</span></div><span class="field"><input name="jitterSec" type="number" min="0" max="600" step="0.5" inputmode="decimal"><span class="unit" data-i18n="dash.unit.sec">s</span></span></label>
-            <label class="setting"><div><b data-i18n="dash.settings.cooldown">Cooldown after rate limit</b><span data-i18n="dash.settings.cooldownHint">When X slows you down, blocking usually resumes as soon as X allows. If X doesn't say when, X Blocker waits this long, doubling each time up to 4 hours. Default: 15 minutes.</span></div><span class="field"><input name="cooldownMin" type="number" min="1" max="240" step="1" inputmode="numeric"><span class="unit" data-i18n="dash.unit.min">min</span></span></label>
+            <label class="setting"><div><b data-i18n="dash.settings.cooldown">Cooldown after rate limit</b><span data-i18n="dash.settings.cooldownHint">When X slows you down, blocking usually resumes as soon as X allows. If X doesn't say when, X Block Manager waits this long, doubling each time up to 4 hours. Default: 15 minutes.</span></div><span class="field"><input name="cooldownMin" type="number" min="1" max="240" step="1" inputmode="numeric"><span class="unit" data-i18n="dash.unit.min">min</span></span></label>
             <label class="setting"><div><b data-i18n="dash.settings.hourly">Hourly safety limit</b><span data-i18n="dash.settings.hourlyHint">The most blocks and unblocks in any hour. Spreading them out looks less automated. Default: 150. Set to 0 for no limit.</span></div><span class="field"><input name="hourlyCap" type="number" min="0" max="1000" step="10" inputmode="numeric"><span class="unit" data-i18n="dash.unit.perHour">per hour</span></span></label>
             <label class="setting"><div><b data-i18n="dash.settings.daily">Daily safety limit</b><span data-i18n="dash.settings.dailyHint">The most blocks and unblocks in any 24 hours. X doesn't publish a limit, but some people get logged out after a few hundred blocks in a row. Default: 1,000. Set to 0 for no limit (not recommended).</span></div><span class="field"><input name="dailyCap" type="number" min="0" max="5000" step="10" inputmode="numeric"><span class="unit" data-i18n="dash.unit.perDay">per day</span></span></label>
           </div>
 
           <h2 data-i18n="dash.settings.data">Data &amp; privacy</h2>
           <div class="card list">
-            <div class="setting"><div><b data-i18n="dash.settings.stored">Stored data</b><span data-i18n="dash.settings.storedHint">X Blocker stores settings, queues and block history in this browser. Account details from X are also cached for the browser session to support reviews and safety checks. Requests to block or look up accounts are sent to X.</span></div>
+            <div class="setting"><div><b data-i18n="dash.settings.stored">Stored data</b><span data-i18n="dash.settings.storedHint">X Block Manager stores settings, queues and block history in this browser. Account details from X are also cached for the browser session to support reviews and safety checks. Requests to block or look up accounts are sent to X.</span></div>
               <button id="wipe" type="button" class="btn btn-sm btn-danger-outline" data-i18n="dash.settings.wipe">Delete all data</button></div>
             <div class="setting"><div><b data-i18n="dash.settings.restore">Restore default settings</b><span data-i18n="dash.settings.restoreHint">Return every setting on this page to its default. Your Never block list, queue and history stay.</span></div>
               <button id="reset-settings" type="button" class="btn btn-sm" data-i18n="dash.settings.reset">Reset settings</button></div>

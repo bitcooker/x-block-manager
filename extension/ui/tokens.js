@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// X Blocker design system: one source for colours, type and the small set of
+// X Block Manager design system: one source for colours, type and the small set of
 // shared components, used by the dashboard, the toolbar popup and the in-page
 // UI on x.com (inside its shadow root).
 //

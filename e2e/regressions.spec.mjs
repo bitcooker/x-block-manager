@@ -227,7 +227,7 @@ test.describe('panel', () => {
   test('remembers being minimized across a reload', async () => {
     const page = await open(`/${LIST_USER}/verified_followers`)
     await openPanel(page)
-    await shadow(page, '.panel [aria-label="Minimize X Blocker panel"], .panel [title="Minimize"]').first().click()
+    await shadow(page, '.panel [aria-label="Minimize X Block Manager panel"], .panel [title="Minimize"]').first().click()
     await expect(shadow(page, '.fab')).toBeVisible()
     await page.reload()
     await expect(shadow(page, '.fab')).toBeVisible({ timeout: 30_000 })

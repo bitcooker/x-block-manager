@@ -177,7 +177,7 @@ async function toggleBatch(id) {
   renderBatches()
 }
 
-// Everyone in a batch that X Blocker still knows about: waiting in the queue,
+// Everyone in a batch that X Block Manager still knows about: waiting in the queue,
 // or blocked. Skipped, failed and cancelled accounts aren't kept, nor are
 // accounts that were unblocked.
 function batchAccounts(b) {

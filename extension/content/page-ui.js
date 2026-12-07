@@ -696,7 +696,7 @@
     // Shared tokens and components (ui/tokens.js), themed like X, then the panel's own layout.
     const { tokens, components, fontFace } = globalThis.XB_STYLE
     // Fonts can't be declared inside a shadow root; the face goes in the page,
-    // under a name only X Blocker's own styles use.
+    // under a name only X Block Manager's own styles use.
     if (!document.getElementById('xb-fonts')) {
       const face = document.createElement('style')
       face.id = 'xb-fonts'
@@ -888,7 +888,7 @@
     // Panel
     const panel = el('div', 'panel')
     panel.setAttribute('role', 'region')
-    panel.setAttribute('aria-label', 'X Blocker')
+    panel.setAttribute('aria-label', 'X Block Manager')
     const count = el('span', 'count')
     // The list line's icon column: loading dot or done check.
     const stateIcon = el('span', 'state')
@@ -897,7 +897,7 @@
     const minBtn = el('button', 'min', svg(ICON_MIN))
     // Collapse sits next to the brand label, out of the action row, so it
     // takes no width whatever buttons the panel shows.
-    const eyebrow = el('span', 'eyebrow', 'X Blocker')
+    const eyebrow = el('span', 'eyebrow', 'X Block Manager')
     const loadBtn = el('button', 'btn btn-xs')
     const blockAllBtn = el('button', 'btn btn-danger')
     // With review off, a small icon keeps "review before blocking" one click away.
@@ -917,10 +917,10 @@
     const strip = el('div', 'strip', runDot, runText, detailsBtn, runBtn, prog)
     panel.append(top, strip)
 
-    const fabLabel = el('span', '', 'X Blocker')
+    const fabLabel = el('span', '', 'X Block Manager')
     const fabDot = el('span', 'dot dot-accent live')
     const fab = el('button', 'fab', svg(BLOCK_ICON), fabLabel, fabDot)
-    fab.title = 'X Blocker'
+    fab.title = 'X Block Manager'
 
     // Fixed labels, set again on every update so a language change applies.
     function localizeStatic() {
@@ -1161,7 +1161,7 @@
       const { loaded } = listState()
       fabLabel.textContent = info?.active ? t('panel.fab.blocking', { done: info.processed, total: info.total })
         : context && loaded ? t('panel.fab.loaded', { count: loaded })
-          : 'X Blocker'
+          : 'X Block Manager'
       blockAllBtn.textContent = reviewFirst
         ? (n ? t('panel.review.buttonCount', { n }) : t('panel.review.button'))
         : (n ? t('panel.review.blockCount', { n }) : t('panel.review.block'))
