@@ -613,7 +613,7 @@ $('q-clear').addEventListener('click', async (e) => {
 })
 $('q-export').addEventListener('click', (e) => {
   e.preventDefault()
-  download('x-blocker-queue.csv', toCsv(data.queue, ['id', 'screenName', 'source', 'action']))
+  download('x-block-manager-queue.csv', toCsv(data.queue, ['id', 'screenName', 'source', 'action']))
 })
 
 function updateImportPreview() {
@@ -670,7 +670,7 @@ $('b-unblock').addEventListener('click', async () => {
   })
 })
 $('b-export').addEventListener('click', () =>
-  download('x-blocker-blocked.csv', toCsv(blockedList(), ['id', 'screenName', 'name', 'at', 'reason'])))
+  download('x-block-manager-blocked.csv', toCsv(blockedList(), ['id', 'screenName', 'name', 'at', 'reason'])))
 $('b-clear').addEventListener('click', async () => {
   if (await confirmDialog({
     title: t('dash.blocked.clearTitle'),

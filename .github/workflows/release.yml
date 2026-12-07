@@ -97,7 +97,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$TAG" dist/*.zip \
-            --title "X Blocker $TAG" \
+            --title "X Block Manager $TAG" \
             --notes-file dist/RELEASE_NOTES.md \
             --verify-tag
 

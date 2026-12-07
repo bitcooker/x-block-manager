@@ -74,7 +74,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore(release): $TAG"
-          git tag -a "$TAG" -m "X Blocker $TAG"
+          git tag -a "$TAG" -m "X Block Manager $TAG"
           # Main first: if this push is rejected, the tag is never published and
           # the workflow can be re-run. (The other order left an orphan tag.)
           if ! git push origin HEAD:main; then

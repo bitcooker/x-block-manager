@@ -55,4 +55,4 @@ including its [Limited Use requirements](https://developer.chrome.com/docs/webst
 ## Contact
 
 For privacy questions or requests, use the
-[X Block Manager issue tracker](https://github.com/bitcooker/x-blocker/issues).
+[X Block Manager issue tracker](https://github.com/bitcooker/x-block-manager/issues).

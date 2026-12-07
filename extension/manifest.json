@@ -5,7 +5,7 @@
   "version": "0.8.1",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
-  "homepage_url": "https://github.com/bitcooker/x-blocker",
+  "homepage_url": "https://github.com/bitcooker/x-block-manager",
   "browser_specific_settings": {
     "gecko": {
       "id": "x-blocker@bitcooker",
