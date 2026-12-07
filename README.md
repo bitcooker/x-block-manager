@@ -4,6 +4,8 @@ Mass-block accounts on X (Twitter), safely. A browser extension for **Firefox**
 and **Chrome**.
 
 X Block Manager is an independent project and is not affiliated with or endorsed by X Corp.
+(It was called X Blocker before version 0.8; the Firefox add-on keeps its
+`x-blocker` address so existing installs keep updating.)
 
 ## Features
 
@@ -77,11 +79,11 @@ sends, including the limits of its private-operation filter.
 [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/x-blocker/).
 Updates arrive automatically.
 
-**Chrome, Edge, Brave, Vivaldi, Opera:** the extension is not in the Chrome Web
-Store yet.
+**Chrome, Edge, Brave, Vivaldi, Opera:** the Chrome Web Store listing is
+awaiting review. Until it is published, install it by hand:
 
-1. Download `x-blocker-chrome-<version>.zip` from the
-   [latest release](https://github.com/bitcooker/x-blocker/releases/latest)
+1. Download `x-block-manager-chrome-<version>.zip` from the
+   [latest release](https://github.com/bitcooker/x-block-manager/releases/latest)
    and extract it to a folder you will keep.
 2. Open `chrome://extensions` (`edge://extensions` in Edge) and switch on
    **Developer mode**.
@@ -105,7 +107,7 @@ queue, and lets you import, export and undo blocks.
 ## Contributing
 
 Bug reports and ideas are welcome in
-[Issues](https://github.com/bitcooker/x-blocker/issues). To work on the code,
+[Issues](https://github.com/bitcooker/x-block-manager/issues). To work on the code,
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

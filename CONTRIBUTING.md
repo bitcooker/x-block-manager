@@ -76,13 +76,14 @@ changes.
 ```
 extension/
   background.js            state owner: storage, queue, skip rules, rate limits, response capture
-  content/main-world.js    X API calls (block / resolve handle) using X's own request signer
+  content/main-world.js    X API calls (block / resolve handle) with the signed-in session
   content/capture-hook.js  Chrome only: observes X's GraphQL responses
   content/bridge.js        relays between extension and page; queue loop and auto-scroll
   content/page-ui.js       in-page buttons, panel, review dialog
   lib/                     browser shim, user extraction, import/export, DOM helpers
   popup/  dashboard/       extension UI
 scripts/                   build, versioning, changelog, AMO metadata
+PRIVACY.md                 the privacy policy linked from the store listings
 test/                      node:test unit and DOM tests
 e2e/                       Playwright tests against the live x.com
 e2e/mock/  e2e/fixtures/   the same on recorded pages (the CI gate) and the recordings
@@ -90,6 +91,16 @@ e2e/mock/  e2e/fixtures/   the same on recorded pages (the CI gate) and the reco
 
 The background script is the only writer of state. The queue removes an account
 only after X confirms the block.
+
+## Naming
+
+The product is **X Block Manager** (shown in the UI and on the stores); the
+repository is `bitcooker/x-block-manager`. A few identifiers keep the old
+`x-blocker` name on purpose and must not change: the Firefox ID
+`x-blocker@bitcooker` and AMO address, the `source: 'x-blocker'` value stored in
+users' block history, the `x-blocker:takeover` event (an updated copy of the
+extension uses it to replace the old one on an open tab) and the internal
+`__x_blocker__` message tag.
 
 ## Translations
 
