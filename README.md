@@ -61,13 +61,15 @@ X Blocker is an independent project and is not affiliated with or endorsed by X 
 
 ## Privacy
 
-- Everything stays on your own device, in your browser's own storage. There is
-  no analytics, no server, no account and no tracking.
-- Private pages (messages, notifications, settings) are never read.
-- Only the accounts you queue and the ones you block are saved, in the
-  extension's own storage on your device. Nothing is uploaded, sent or shared
-  anywhere, and people you merely read about are never saved.
-- **Delete all data** in Settings wipes everything in one click.
+- Settings, queues and block history are stored in your browser. Account
+  details observed on X are also cached for the browser session.
+- Requests to look up, block or unblock accounts are sent to X. There is no
+  developer-operated server, analytics or advertising.
+- **Delete all data** in Settings clears the queue and history but keeps your
+  settings and Never block list.
+
+See the [privacy policy](PRIVACY.md) for what the extension reads, stores and
+sends, including the limits of its private-operation filter.
 
 ## Install
 

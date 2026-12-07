@@ -214,7 +214,7 @@
   'dash.unit.perDay': 'pro Tag',
   'dash.settings.data': 'Daten & Datenschutz',
   'dash.settings.stored': 'Gespeicherte Daten',
-  'dash.settings.storedHint': 'Alles bleibt in diesem Browser. Nichts wird irgendwohin gesendet außer deinen eigenen Anfragen an X. X Blocker speichert nur die Accounts, die du einreihst und blockierst. Andere Accounts, die du siehst, bleiben nur im Arbeitsspeicher, bis der Browser geschlossen wird, um Leute zu schützen, denen du folgst. Nachrichten, Mitteilungen und Einstellungsseiten werden nie gelesen.',
+  'dash.settings.storedHint': 'X Blocker speichert Einstellungen, Warteschlange und Blockierverlauf in diesem Browser. Accountdaten von X werden für Prüfungen und Sicherheitsregeln auch während der Browsersitzung zwischengespeichert. Anfragen zum Blockieren oder Suchen von Accounts werden an X gesendet.',
   'dash.settings.wipe': 'Alle Daten löschen',
   'dash.settings.restore': 'Standardeinstellungen wiederherstellen',
   'dash.settings.restoreHint': 'Setzt alle Einstellungen auf dieser Seite auf den Standard zurück. Deine Nie-blockieren-Liste, Warteschlange und dein Verlauf bleiben.',

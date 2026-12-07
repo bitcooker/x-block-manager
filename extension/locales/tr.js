@@ -214,7 +214,7 @@
   'dash.unit.perDay': 'günde',
   'dash.settings.data': 'Veri ve gizlilik',
   'dash.settings.stored': 'Depolanan veriler',
-  'dash.settings.storedHint': 'Her şey bu tarayıcıda kalır. X\'e yaptığınız kendi istekleriniz dışında hiçbir yere bir şey gönderilmez. X Blocker yalnızca sıraya aldığınız ve engellediğiniz hesapları kaydeder. Gördüğünüz diğer hesaplar, takip ettiğiniz kişileri korumak için tarayıcı kapanana kadar bellekte tutulur. Mesajlar, bildirimler ve ayar sayfaları asla okunmaz.',
+  'dash.settings.storedHint': 'X Blocker ayarları, sırayı ve engelleme geçmişini bu tarayıcıda saklar. X üzerindeki hesap bilgileri de inceleme ve güvenlik kontrolleri için tarayıcı oturumu boyunca önbellekte tutulur. Hesap engelleme ve arama istekleri X\'e gönderilir.',
   'dash.settings.wipe': 'Tüm verileri sil',
   'dash.settings.restore': 'Varsayılan ayarları geri yükle',
   'dash.settings.restoreHint': 'Bu sayfadaki her ayarı varsayılanına döndürür. Asla engelleme listeniz, sıranız ve geçmişiniz kalır.',

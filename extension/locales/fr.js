@@ -213,7 +213,7 @@
   'dash.unit.perDay': 'par jour',
   'dash.settings.data': 'Données et confidentialité',
   'dash.settings.stored': 'Données stockées',
-  'dash.settings.storedHint': 'Tout reste dans ce navigateur. Rien n’est envoyé ailleurs, hormis vos propres requêtes à X. X Blocker n’enregistre que les comptes que vous mettez en file et bloquez. Les autres comptes que vous voyez sont gardés en mémoire jusqu’à la fermeture du navigateur, pour protéger les personnes que vous suivez. Les messages, les notifications et les pages de paramètres ne sont jamais lus.',
+  'dash.settings.storedHint': 'X Blocker conserve les paramètres, la file et l’historique des blocages dans ce navigateur. Les informations de compte provenant de X sont aussi mises en cache pendant la session du navigateur pour les vérifications et la revue. Les demandes de blocage ou de recherche de comptes sont envoyées à X.',
   'dash.settings.wipe': 'Supprimer toutes les données',
   'dash.settings.restore': 'Restaurer les paramètres par défaut',
   'dash.settings.restoreHint': 'Remet chaque paramètre de cette page à sa valeur par défaut. Votre liste Ne jamais bloquer, la file d’attente et l’historique sont conservés.',

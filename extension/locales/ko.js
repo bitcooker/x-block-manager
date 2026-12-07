@@ -216,7 +216,7 @@
   'dash.unit.perDay': '일당',
   'dash.settings.data': '데이터 및 개인정보',
   'dash.settings.stored': '저장되는 데이터',
-  'dash.settings.storedHint': '모든 내용은 이 브라우저에 남습니다. X에 보내는 본인의 요청 외에는 어디에도 전송되지 않습니다. X Blocker는 대기열에 넣은 계정과 차단한 계정만 저장합니다. 화면에서 본 다른 계정은 팔로우하는 사람을 보호하기 위해 브라우저를 닫을 때까지 메모리에만 보관합니다. 메시지, 알림, 설정 페이지는 절대 읽지 않습니다.',
+  'dash.settings.storedHint': 'X Blocker는 설정, 대기열 및 차단 기록을 이 브라우저에 저장합니다. X의 계정 정보도 검토 및 안전 확인을 위해 브라우저 세션 동안 캐시됩니다. 계정 차단 또는 조회 요청은 X로 전송됩니다.',
   'dash.settings.wipe': '모든 데이터 삭제',
   'dash.settings.restore': '기본 설정 복원',
   'dash.settings.restoreHint': '이 페이지의 모든 설정을 기본값으로 되돌립니다. “절대 차단 안 함” 목록, 대기열, 기록은 그대로입니다.',

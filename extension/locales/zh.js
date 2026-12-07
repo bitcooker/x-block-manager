@@ -216,7 +216,7 @@
   'dash.unit.perDay': '每天',
   'dash.settings.data': '数据与隐私',
   'dash.settings.stored': '已存储的数据',
-  'dash.settings.storedHint': '所有内容都保存在此浏览器中。除了你向 X 发出的请求，不会发送到任何地方。X Blocker 只保存你加入队列和屏蔽的账号。你看到的其他账号只保留在内存中，直到浏览器关闭，以保护你关注的人。私信、通知和设置页面永远不会被读取。',
+  'dash.settings.storedHint': 'X Blocker 在此浏览器中保存设置、队列和屏蔽记录。来自 X 的账号信息也会在浏览器会话期间缓存，用于审核和安全检查。屏蔽或查找账号的请求会发送给 X。',
   'dash.settings.wipe': '删除所有数据',
   'dash.settings.restore': '恢复默认设置',
   'dash.settings.restoreHint': '将此页面的所有设置恢复为默认值。“绝不屏蔽”名单、队列和历史会保留。',

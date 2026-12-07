@@ -217,7 +217,7 @@
   'dash.unit.perDay': 'per day',
   'dash.settings.data': 'Data & privacy',
   'dash.settings.stored': 'Stored data',
-  'dash.settings.storedHint': 'Everything stays in this browser. Nothing is sent anywhere except your own requests to X. X Blocker saves only the accounts you queue and block. Other accounts you see are kept in memory until the browser closes, to protect people you follow. Messages, notifications and settings pages are never read.',
+  'dash.settings.storedHint': 'X Blocker stores settings, queues and block history in this browser. Account details from X are also cached for the browser session to support reviews and safety checks. Requests to block or look up accounts are sent to X.',
   'dash.settings.wipe': 'Delete all data',
   'dash.settings.restore': 'Restore default settings',
   'dash.settings.restoreHint': 'Return every setting on this page to its default. Your Never block list, queue and history stay.',

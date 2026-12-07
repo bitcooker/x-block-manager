@@ -214,7 +214,7 @@
   'dash.unit.perDay': 'por día',
   'dash.settings.data': 'Datos y privacidad',
   'dash.settings.stored': 'Datos guardados',
-  'dash.settings.storedHint': 'Todo se queda en este navegador. No se envía nada a ningún sitio salvo tus propias solicitudes a X. X Blocker guarda solo las cuentas que pones en cola y bloqueas. Las demás cuentas que ves se mantienen en memoria hasta que cierras el navegador, para proteger a las personas que sigues. Nunca se leen los mensajes, las notificaciones ni las páginas de configuración.',
+  'dash.settings.storedHint': 'X Blocker guarda los ajustes, la cola y el historial de bloqueos en este navegador. Los datos de cuentas de X también se guardan temporalmente durante la sesión del navegador para la revisión y las comprobaciones de seguridad. Las solicitudes para bloquear o buscar cuentas se envían a X.',
   'dash.settings.wipe': 'Eliminar todos los datos',
   'dash.settings.restore': 'Restaurar configuración predeterminada',
   'dash.settings.restoreHint': 'Devuelve cada opción de esta página a su valor predeterminado. Tu lista Nunca bloquear, la cola y el historial se mantienen.',

@@ -9,7 +9,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`,
 ```sh
 npm install
 npm test               # unit + DOM tests
-npm run lint           # web-ext lint (one expected warning: the validated import of X's signer)
+npm run lint           # web-ext lint
 npm start              # Firefox with the extension loaded
 npm run start:chrome   # Chromium with the Chrome build loaded
 npm run build          # dist/firefox and dist/chrome
@@ -32,6 +32,44 @@ refuses headless browsers. It reads `E2E_LIST_USER`, `E2E_POST` (a post path
 for the likes/reposts/quotes lists), `E2E_SEARCH` and `E2E_TARGET` (a throwaway
 account it blocks). Run it after X changes its UI; the saved session lives in
 the gitignored `e2e/.profile`.
+
+## Chrome Web Store submission
+
+The release workflow publishes the Chrome ZIP as a GitHub Release asset but
+does not upload it to the Chrome Web Store. Upload the Chrome ZIP from the
+intended release in the developer dashboard. Supply the public
+[privacy policy](PRIVACY.md), a 128×128 store icon, at least one 1280×800 or
+640×400 screenshot, listing text, privacy declarations and test instructions.
+Review screenshots for private information before uploading them.
+
+Declare the Chrome build's `storage`, `unlimitedStorage`, `alarms` and host
+permissions and explain their actual uses. The extension reads account data
+from X and makes authenticated requests to X; local processing still requires
+data-use disclosure. See the [privacy policy](PRIVACY.md) and
+[Chrome's privacy practices guidance](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy/).
+
+The extension's single purpose is to let people review and block X accounts,
+including in batches. `storage` persists its settings, queue and history;
+`unlimitedStorage` accommodates large account lists; `alarms` resumes and
+supervises the queue. Access to x.com enables the on-page UI and queue runner;
+the Chrome manifest also declares api.x.com, where X account requests are made.
+Review the necessity of each declared permission before submission.
+
+Reviewer instructions: sign in to a dedicated X test account, open a profile's
+followers or verified followers, expand the X Blocker panel, and choose Review.
+The toolbar popup opens the dashboard, where the queue and settings are visible.
+Provide test credentials only through the store's reviewer instructions, never
+in the repository. Do not ask reviewers to block real accounts without a
+designated test target.
+
+The extension reads X's JavaScript assets as text to discover API identifiers;
+it does not import or execute them. X may change its API requirements, so
+verify that lookups, blocking and unblocking still work before a release.
+Firefox approval does not guarantee Chrome Web Store approval.
+
+AMO metadata updates for an existing listing are not submitted by the release
+workflow; update the existing Firefox listing separately when privacy text
+changes.
 
 ## Layout
 
