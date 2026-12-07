@@ -10,7 +10,9 @@
 .brand { display: flex; align-items: center; gap: 12px; padding: 10px 12px; font-size: 20px; font-weight: 800; color: var(--fg); border-radius: 9999px; }
 .brand:hover { text-decoration: none; background: var(--hover); }
 .brand img { border-radius: 8px; }
-.brand .version { font-size: 12px; font-weight: 600; color: var(--muted); margin-inline-start: -4px; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 22px; }
+.brand-text span { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand .version { font-size: 12px; line-height: 14px; font-weight: 600; color: var(--muted); }
 nav { display: grid; gap: 2px; }
 .nav-item {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px; border: none; border-radius: 9999px;
@@ -223,7 +225,7 @@ td .tags { display: flex; gap: 4px; flex-wrap: wrap; }
   }
   .brand { grid-area: brand; gap: 6px; min-width: 0; padding: 4px; font-size: 16px; line-height: 22px; }
   .brand img { width: 24px; height: 24px; border-radius: 6px; }
-  .brand span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
   .brand .version { display: none; }
 
   nav {
