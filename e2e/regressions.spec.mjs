@@ -8,7 +8,7 @@ import {
   session as ctx, startSession, stopSession, open, shadow, openPanel, blockButtons, rowActions, callMain, background,
 } from './support.mjs'
 
-const LIST_USER = process.env.E2E_LIST_USER || 'DrNFT01'
+const LIST_USER = process.env.E2E_LIST_USER || 'BillGates'
 
 test.beforeAll(() => startSession())
 test.afterAll(stopSession)

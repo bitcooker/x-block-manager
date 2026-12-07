@@ -2,14 +2,14 @@
 // End-to-end tests: the real, built extension in Chromium on the real x.com,
 // logged in as a dedicated test account (see e2e/login.mjs).
 //
-//   E2E_LIST_USER  account whose follower lists are read   (default: DrNFT01)
-//   E2E_POST       path of a post with likes/reposts       (e.g. /DrNFT01/status/123)
+//   E2E_LIST_USER  account whose follower lists are read   (default: BillGates)
+//   E2E_POST       path of a post with likes/reposts       (e.g. /BillGates/status/123)
 //   E2E_SEARCH     query for the people-search page        (default: nft)
 //   E2E_TARGET     throwaway account the block test blocks and unblocks (test skipped if unset)
 import { test, expect } from '@playwright/test'
 import { session as ctx, startSession, stopSession, open, shadow, openPanel, blockButtons, rowActions } from './support.mjs'
 
-const LIST_USER = process.env.E2E_LIST_USER || 'DrNFT01'
+const LIST_USER = process.env.E2E_LIST_USER || 'BillGates'
 const POST = process.env.E2E_POST
 const SEARCH = process.env.E2E_SEARCH || 'nft'
 const TARGET = process.env.E2E_TARGET
