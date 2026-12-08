@@ -31,7 +31,10 @@
   let blockButtons = 'everywhere' // per-account Block buttons: everywhere | lists | off
   let reviewFirst = true // lists: Review first, or one Block button that queues everyone
   let blockAction = 'confirm' // what a Block button does: confirm (X-style dialog first) | queue
-  const showButtons = () => blockButtons === 'everywhere' || (blockButtons === 'lists' && Boolean(context))
+  // "About this account" shows the profile's own @handle with no post or Follow
+  // button to anchor to, and the profile page already offers a block.
+  const aboutPage = () => /^\/[^/]+\/about\/?$/i.test(location.pathname)
+  const showButtons = () => !aboutPage() && (blockButtons === 'everywhere' || (blockButtons === 'lists' && Boolean(context)))
   let panelMinimized = true // last choice, shared by every x.com tab (storage.local)
   let viewerScreenName = null
   const pageKey = () => location.pathname + location.search

@@ -326,6 +326,19 @@ test('in queue mode a Block button stays queued even when the run cannot start y
   assert.match(page.shadow().querySelector('.toasts').textContent, /added to the block queue/)
 })
 
+test('the "About this account" page gets no Block button, and leaving a profile for it removes it', async () => {
+  const about = `<main><div><a href="/target"><span>Name</span></a><a href="/target"><span>@target</span></a></div><div>Date joined</div></main>`
+  const page = await load(about, { path: '/target/about' })
+  assert.deepEqual(page.buttons(), [])
+
+  // Opening About from the profile (X navigates without reloading) clears the button the profile had.
+  const live = await load(`<main>${post('target')}</main>`, { path: '/target' })
+  assert.equal(live.buttons().length, 1)
+  live.location.pathname = '/target/about'
+  await live.mutate([])
+  assert.deepEqual(live.buttons().filter((b) => !b.hidden), [])
+})
+
 test('post buttons join the header icon row, just before the more menu', async () => {
   const page = await load(`<main>${post('a')}</main>`, { path: '/home' })
   const btn = page.buttons()[0]
