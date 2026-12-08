@@ -22,7 +22,7 @@ npm run e2e:record     # re-record the mock's pages from the real x.com
 The mock suite (`e2e/mock/`) serves pages recorded in `e2e/fixtures/` as if they
 were https://x.com, so it is deterministic, headless and gates CI and releases.
 **When X changes its UI:** run `npm run e2e:login` once, then `npm run e2e:record`
-to snapshot the real pages again (add a page in `e2e/mock/pages.mjs`), and run
+to snapshot the real pages again (add a page in `e2e/mock/pages.mjs`; `npm run e2e:record -- about` records just the named page), and run
 `npm run e2e:mock`. Failures show what the extension has to adapt to; commit the
 updated fixtures with the fix. Fixtures hold public account data and the test
 account's handle, never cookies or tokens (check the diff before committing).

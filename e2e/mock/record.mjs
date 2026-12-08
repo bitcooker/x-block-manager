@@ -19,7 +19,9 @@ await mkdir(outDir, { recursive: true })
 
 const context = await chromium.launchPersistentContext(profileDir, { channel: 'chromium', headless: false, viewport: { width: 1280, height: 900 } })
 try {
-  for (const { name, url, ready } of pages) {
+  // `npm run e2e:record -- about` re-records only the named pages.
+const only = process.argv.slice(2)
+for (const { name, url, ready } of pages.filter((p) => !only.length || only.includes(p.name))) {
     const page = await context.newPage()
     let documentHtml = ''
     page.on('response', async (res) => {

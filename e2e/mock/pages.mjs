@@ -10,4 +10,5 @@ export const pages = [
   { name: 'following', url: `/${LIST_USER}/following`, ready: 'main li [role="link"][data-href]' },
   { name: 'search_people', url: '/search?q=bitcoin&f=user', ready: 'main li [role="link"][data-href]' },
   { name: 'home', url: '/home', ready: 'main article' },
+  { name: 'about', url: `/${LIST_USER}/about`, ready: 'main >> text=Date joined' },
 ]

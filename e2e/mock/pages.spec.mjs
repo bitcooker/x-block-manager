@@ -98,6 +98,16 @@ test('the panel is not re-created on updates (no blink)', async () => {
   await page.close()
 })
 
+test('the "About this account" page gets no Block button and no panel', async () => {
+  const page = await openMock(pages.find((p) => p.name === 'about').url)
+  await expect(page.getByText('Date joined')).toBeVisible()
+  // Give the extension time to scan the page; it must still add nothing.
+  await page.waitForTimeout(2500)
+  expect(await page.locator('.xb-pill, .xb-icon').count()).toBe(0)
+  await expect(shadow(page, '.panel').or(shadow(page, '.fab'))).toHaveCount(0)
+  await page.close()
+})
+
 test('the home timeline gets no panel without a list', async () => {
   const page = await openMock('/home')
   await page.waitForTimeout(2000)
