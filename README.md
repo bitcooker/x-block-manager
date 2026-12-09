@@ -1,5 +1,13 @@
 # X Block Manager
 
+[![CI](https://github.com/bitcooker/x-block-manager/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bitcooker/x-block-manager/actions/workflows/ci.yml)
+[![Release](https://github.com/bitcooker/x-block-manager/actions/workflows/release.yml/badge.svg)](https://github.com/bitcooker/x-block-manager/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/bitcooker/x-block-manager)](https://github.com/bitcooker/x-block-manager/releases/latest)
+[![License: GPL-3.0-or-later](https://img.shields.io/github/license/bitcooker/x-block-manager)](https://github.com/bitcooker/x-block-manager/blob/main/LICENSE)
+
+[![Firefox Add-on](https://img.shields.io/amo/v/x-block-manager?logo=firefoxbrowser&label=Firefox%20Add-on)](https://addons.mozilla.org/firefox/addon/x-block-manager/)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/oacdamjjkmlknofaclacbmhgmnddgnme?logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/x-block-manager/oacdamjjkmlknofaclacbmhgmnddgnme)
+
 Mass-block accounts on X (Twitter), safely. A browser extension for **Firefox**
 and **Chrome**.
 
