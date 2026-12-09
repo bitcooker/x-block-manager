@@ -1,6 +1,6 @@
 {
   "name": "x-block-manager",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "description": "Firefox and Chrome extension to mass-block accounts on X (Twitter)",
   "type": "module",
