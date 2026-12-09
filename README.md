@@ -79,8 +79,11 @@ sends, including the limits of its private-operation filter.
 [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/x-block-manager/).
 Updates arrive automatically.
 
-**Chrome, Edge, Brave, Vivaldi, Opera:** the Chrome Web Store listing is
-awaiting review. Until it is published, install it by hand:
+**Chrome, Edge, Brave, Vivaldi, Opera:** install from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/x-block-manager/oacdamjjkmlknofaclacbmhgmnddgnme).
+Updates arrive automatically.
+
+To install a release by hand instead (for example a version still in review):
 
 1. Download `x-block-manager-chrome-<version>.zip` from the
    [latest release](https://github.com/bitcooker/x-block-manager/releases/latest)

@@ -35,9 +35,10 @@ the gitignored `e2e/.profile`.
 
 ## Chrome Web Store submission
 
-The release workflow publishes the Chrome ZIP as a GitHub Release asset but
-does not upload it to the Chrome Web Store. Upload the Chrome ZIP from the
-intended release in the developer dashboard. Supply the public
+The first version of the item was uploaded by hand in the developer dashboard
+(the API cannot create items). After that the Release workflow submits every
+version for review itself (see below). For a new listing, upload the Chrome ZIP
+from a release in the dashboard and supply the public
 [privacy policy](PRIVACY.md), a 128×128 store icon, at least one 1280×800 or
 640×400 screenshot, listing text, privacy declarations and test instructions.
 Review screenshots for private information before uploading them.
@@ -71,6 +72,31 @@ AMO metadata updates for an existing listing are not submitted by the release
 workflow; update the existing Firefox listing separately when privacy text
 changes.
 
+### Automatic Chrome publishing
+
+The `chrome` job in `release.yml` runs `scripts/publish-chrome.mjs`: it signs in
+with a Google service account, uploads `x-block-manager-chrome-<version>.zip`,
+waits for it to be processed and submits it for review. Google still reviews
+every version, and publishes it when approved. The job skips itself with a
+notice when its secrets are missing, and stops with a clear message if an
+earlier version is still in review (nothing is uploaded then; run the job again
+once it has been decided).
+
+Setup, once (the API needs 2-step verification on the Google account that owns
+the listing):
+
+1. In Google Cloud, create a project, enable the **Chrome Web Store API** and
+   create a **service account** with no roles. Create a **JSON key** for it.
+2. In the Chrome Web Store dashboard, **Account → service accounts**, add the
+   service account's email (only one is allowed per publisher).
+3. Add the repository secrets `CWS_SERVICE_ACCOUNT_JSON` (the whole key file),
+   `CWS_PUBLISHER_ID` (Account page) and `CWS_EXTENSION_ID` (the 32-letter item
+   ID, `oacdamjjkmlknofaclacbmhgmnddgnme`). Then delete the downloaded key file.
+
+Rotating the key means creating a new one, replacing the secret and deleting the
+old key in Google Cloud. Do not opt in to "verified CRX uploads": the pipeline
+uploads plain ZIPs.
+
 ## Layout
 
 ```
@@ -82,7 +108,7 @@ extension/
   content/page-ui.js       in-page buttons, panel, review dialog
   lib/                     browser shim, user extraction, import/export, DOM helpers
   popup/  dashboard/       extension UI
-scripts/                   build, versioning, changelog, AMO metadata
+scripts/                   build, versioning, changelog, AMO metadata, Chrome Web Store publishing
 PRIVACY.md                 the privacy policy linked from the store listings
 test/                      node:test unit and DOM tests
 e2e/                       Playwright tests against the live x.com
@@ -132,5 +158,6 @@ git push origin main && git push origin vX.Y.Z
 ```
 
 Pushing the tag runs the Release workflow: it creates the GitHub Release and
-submits the Firefox build to addons.mozilla.org (needs the `AMO_JWT_ISSUER` and
+submits the Firefox build to addons.mozilla.org and the Chrome build to the
+Chrome Web Store (see above; the Firefox job needs the `AMO_JWT_ISSUER` and
 `AMO_JWT_SECRET` secrets). The Firefox ID `x-blocker@bitcooker` must never change (the AMO address may).
