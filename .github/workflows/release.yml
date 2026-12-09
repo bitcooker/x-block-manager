@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds a tagged version, creates the GitHub Release (Firefox + Chrome packages)
-# and submits the Firefox build to addons.mozilla.org. Runs on a pushed vX.Y.Z
-# tag, or is called by "Prepare release". The AMO job is skipped (with a notice)
-# when its secrets are not configured.
+# Builds a tagged version, creates the GitHub Release (Firefox + Chrome packages),
+# submits the Firefox build to addons.mozilla.org and the Chrome build to the
+# Chrome Web Store. Runs on a pushed vX.Y.Z tag, or is called by "Prepare
+# release". The AMO and Chrome jobs are skipped (with a notice) when their
+# secrets are not configured.
 name: Release
 
 on:
@@ -147,3 +148,40 @@ jobs:
             --channel listed \
             --amo-metadata dist/amo-metadata.json \
             --approval-timeout 0
+
+  chrome:
+    name: Publish to Chrome Web Store
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+      CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Skip when not configured
+        if: env.CWS_SERVICE_ACCOUNT_JSON == '' || env.CWS_PUBLISHER_ID == '' || env.CWS_EXTENSION_ID == ''
+        run: echo "::notice::CWS_SERVICE_ACCOUNT_JSON / CWS_PUBLISHER_ID / CWS_EXTENSION_ID not set; skipping the Chrome Web Store."
+
+      - uses: actions/checkout@v7
+        if: env.CWS_SERVICE_ACCOUNT_JSON != '' && env.CWS_PUBLISHER_ID != '' && env.CWS_EXTENSION_ID != ''
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v8
+        if: env.CWS_SERVICE_ACCOUNT_JSON != '' && env.CWS_PUBLISHER_ID != '' && env.CWS_EXTENSION_ID != ''
+        with:
+          name: release
+          path: dist
+
+      - uses: actions/setup-node@v7
+        if: env.CWS_SERVICE_ACCOUNT_JSON != '' && env.CWS_PUBLISHER_ID != '' && env.CWS_EXTENSION_ID != ''
+        with:
+          node-version: 22
+
+      # Uploads the Chrome ZIP and submits it for review; Google publishes it once
+      # approved. Fails clearly if an earlier version is still in review.
+      - name: Submit to the Chrome Web Store
+        if: env.CWS_SERVICE_ACCOUNT_JSON != '' && env.CWS_PUBLISHER_ID != '' && env.CWS_EXTENSION_ID != ''
+        run: node scripts/publish-chrome.mjs "dist/x-block-manager-chrome-${VERSION}.zip" "$VERSION"
