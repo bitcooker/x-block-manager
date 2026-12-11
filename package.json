@@ -19,8 +19,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "linkedom": "^0.18.14",
-    "web-ext": "^10.8.0"
+    "linkedom": "^0.18.15",
+    "web-ext": "^10.9.0"
   },
   "homepage": "https://github.com/bitcooker/x-block-manager",
   "repository": {
