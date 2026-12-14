@@ -10,7 +10,7 @@ export default defineConfig({
   outputDir: 'e2e/results',
   projects: [
     // Real x.com, logged in (npm run e2e). Not for CI.
-    { name: 'live', testDir: 'e2e', testMatch: '*.spec.mjs', retries: 1 },
+    { name: 'live', testDir: 'e2e', testMatch: ['x.spec.mjs', 'regressions.spec.mjs'], retries: 1 },
     // Recorded pages, no network (npm run e2e:mock). Runs in CI.
     { name: 'mock', testDir: 'e2e/mock', testMatch: '*.spec.mjs', retries: process.env.CI ? 1 : 0 },
   ],
