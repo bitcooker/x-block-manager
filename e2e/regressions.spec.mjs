@@ -6,6 +6,7 @@
 import { test, expect } from '@playwright/test'
 import {
   session as ctx, startSession, stopSession, open, shadow, openPanel, blockButtons, rowActions, callMain, background,
+  inApp, watchUi, uiTimeline,
 } from './support.mjs'
 
 const LIST_USER = process.env.E2E_LIST_USER || 'BillGates'
@@ -326,6 +327,73 @@ test.describe('review dialog', () => {
     await dialog.getByRole('button', { name: 'Cancel' }).click()
     await expect(dialog).toHaveCount(0)
     expect((await background({ type: 'state:get' })).counts.queue).toBe(0)
+    await page.close()
+  })
+})
+
+// ---- in-app navigation -------------------------------------------------------------
+
+// X changes pages without reloading. The panel must follow the URL at once, never
+// vanish while the next list loads, and never be left describing the page before.
+test.describe('in-app navigation', () => {
+  const FOLLOWING = `/${LIST_USER}/following`
+  const VERIFIED = `/${LIST_USER}/verified_followers`
+  const TITLE = {
+    [`/${LIST_USER}/followers`]: `Followers of @${LIST_USER}`,
+    [FOLLOWING]: `Accounts @${LIST_USER} follows`,
+    [VERIFIED]: `Verified followers of @${LIST_USER}`,
+  }
+  const elapsed = (page) => page.evaluate(() => Math.round(performance.now() - window.__xbWatch.t0))
+
+  async function listPage(path = `/${LIST_USER}/followers`) {
+    const page = await open(path)
+    await expect(blockButtons(page).first()).toBeVisible({ timeout: 30_000 })
+    await openPanel(page)
+    await watchUi(page)
+    return page
+  }
+
+  test('switching list tabs keeps the panel on screen, relabelled at once', async () => {
+    const page = await listPage()
+    const from = await elapsed(page)
+    await page.getByRole('tab', { name: /^following$/i }).click()
+    await expect(page).toHaveURL(/\/following/)
+    await expect.poll(async () => (await blockButtons(page).count()) === (await rowActions(page).count()) && (await rowActions(page).count()) > 0, { timeout: 20_000 }).toBe(true)
+    await page.waitForTimeout(1000)
+    const log = (await uiTimeline(page)).filter((s) => s.t >= from)
+    expect(log.filter((s) => s.ui === 'none'), 'the panel never leaves the screen').toEqual([])
+    expect(log.filter((s) => s.t >= from + 500 && s.title !== TITLE[FOLLOWING]), 'and is labelled for the page it is on').toEqual([])
+    expect(log.at(-1).sub).toMatch(/\d+ loaded/)
+    await page.close()
+  })
+
+  test('going Home removes the panel promptly', async () => {
+    const page = await listPage()
+    const from = await elapsed(page)
+    await page.locator('nav[aria-label="Primary"] a[href="/home"]').first().click()
+    await expect(page).toHaveURL(/\/home/)
+    await page.waitForTimeout(2500)
+    const log = (await uiTimeline(page)).filter((s) => s.t >= from)
+    const gone = log.find((s) => s.ui === 'none')
+    expect(gone, 'it disappears').toBeTruthy()
+    expect(gone.t - from, 'within half a second of the click').toBeLessThan(500)
+    expect(log.filter((s) => s.t >= gone.t && s.ui !== 'none'), 'and stays away').toEqual([])
+    await page.close()
+  })
+
+  test('rapid navigation between lists and other pages ends in the last page\'s state', async () => {
+    const page = await listPage()
+    // Several bursts through X's own router, each ending on a list.
+    for (const [urls, last] of [
+      [['/home', FOLLOWING, VERIFIED, '/explore', FOLLOWING], FOLLOWING],
+      [[VERIFIED, '/home', `/${LIST_USER}/followers`, '/notifications', VERIFIED], VERIFIED],
+      [['/explore', '/home', FOLLOWING], FOLLOWING],
+    ]) {
+      for (const u of urls) await inApp(page, u)
+      await expect(page).toHaveURL(new RegExp(last.replace(/\//g, '\\/')))
+      await expect(shadow(page, '.panel .title')).toHaveText(TITLE[last], { timeout: 15_000 })
+      await expect.poll(async () => (await blockButtons(page).count()) === (await rowActions(page).count()) && (await rowActions(page).count()) > 0, { timeout: 20_000 }).toBe(true)
+    }
     await page.close()
   })
 })

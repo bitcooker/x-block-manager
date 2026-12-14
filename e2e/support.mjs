@@ -109,3 +109,38 @@ export async function background(msg) {
   await page.close()
   return reply
 }
+
+// X moves between pages without reloading. This does the same to a page: the URL
+// changes through the History API, and a popstate makes X's own router render it
+// (on a recorded page nothing renders, which is exactly what X's cached pages look like).
+export function inApp(page, url, { popstate = true } = {}) {
+  return page.evaluate(([u, pop]) => {
+    history.pushState({}, '', u)
+    if (pop) dispatchEvent(new PopStateEvent('popstate', { state: history.state }))
+  }, [url, popstate])
+}
+
+// Samples what the panel or pill shows every 50 ms, to catch it vanishing, lagging
+// behind the URL, or staying on a page it does not belong to. Read with `uiTimeline`.
+export async function watchUi(page) {
+  await page.evaluate(() => {
+    clearInterval(window.__xbWatch?.timer)
+    const w = (window.__xbWatch = { t0: performance.now(), log: [] })
+    w.timer = setInterval(() => {
+      const sr = document.querySelector('#xb-root')?.shadowRoot
+      const panel = sr?.querySelector('.panel')
+      const pill = sr?.querySelector('.fab')
+      w.log.push({
+        t: Math.round(performance.now() - w.t0),
+        key: location.pathname + location.search,
+        ui: panel?.isConnected ? 'panel' : pill?.isConnected ? 'pill' : 'none',
+        title: panel?.isConnected ? panel.querySelector('.title')?.textContent ?? '' : null,
+        sub: panel?.isConnected ? panel.querySelector('.sub')?.textContent ?? '' : pill?.isConnected ? pill.textContent : null,
+      })
+    }, 50)
+  })
+}
+
+export async function uiTimeline(page) {
+  return page.evaluate(() => { clearInterval(window.__xbWatch.timer); return window.__xbWatch.log })
+}

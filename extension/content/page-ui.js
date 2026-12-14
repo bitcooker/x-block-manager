@@ -39,6 +39,11 @@
   let viewerScreenName = null
   const pageKey = () => location.pathname + location.search
   let pageUrl = pageKey()
+  // X moves between pages without reloading, and the URL can change with no DOM
+  // change to announce it. These bound how the page notices (see syncPage).
+  const NAV_POLL_MS = 250 // how often the known URL is compared with the real one
+  const NAV_QUIET_MS = 2500 // DOM silence after which a URL change X has not rendered is acted on
+  const NAV_HOLD_MS = 5000 // an open panel or pill stays while the next list loads
   let context = null
   const pageHandles = new Map() // lowercase -> original case: accounts matching this page's list
   const blockedHere = new Set()
@@ -641,13 +646,17 @@
   let pending = new Set()
   let fullScan = true
   let scanQueued = false
+  // The URL changed before X rendered the new page: the DOM is still the old page's
+  // (X keeps it up until the next page's data is in), so scanning it would credit
+  // the old page's accounts to the new one. Cleared by X's next DOM change.
+  let awaitingRender = false
 
   function queueScan() {
     if (scanQueued) return
     scanQueued = true
     requestAnimationFrame(() => {
       scanQueued = false
-      if (!alive) return
+      if (!alive || awaitingRender) return
       detectTheme()
       if (fullScan) {
         fullScan = false
@@ -664,23 +673,67 @@
     })
   }
 
+  // The page changed (X navigates without reloading): forget the old page's list
+  // and context, and have the whole DOM scanned again once X has rendered the new
+  // page. Safe to call repeatedly; it only acts when the URL really changed.
+  function syncPage() {
+    if (pageKey() === pageUrl) return false
+    pageUrl = pageKey()
+    context = pageContext()
+    pageHandles.clear()
+    fullScan = true
+    // Buttons only on list pages: clear them when leaving one.
+    if (!showButtons()) for (const host of [...liveHosts]) undecorate(host)
+    ui.onNavigate()
+    return true
+  }
+
+  // A URL change is not always followed by a DOM change (a cached page, or a
+  // quick Back/Forward that ends on what is already on screen), and a missed one
+  // would leave the old page's panel, or none at all. So the URL is also read from
+  // history events and, as a last resort, by polling once the DOM has been quiet.
+  let lastMutationAt = 0
+  let settleTimer = null
+  let navTimer = null
+  const rescanWhenSettled = () => {
+    clearTimeout(settleTimer)
+    // Normally X's rendering reaches the observer first, which scans; this covers a page that never changes.
+    settleTimer = setTimeout(() => {
+      if (!alive) return
+      awaitingRender = false
+      if (fullScan) queueScan()
+    }, NAV_QUIET_MS)
+  }
+  const onUrlEvent = () => {
+    if (!alive || !syncPage()) return
+    awaitingRender = true
+    rescanWhenSettled()
+  }
+  const pollUrl = () => {
+    // While X is still rendering, the observer will see the change after the render, not before.
+    if (!alive || pageKey() === pageUrl || Date.now() - lastMutationAt < NAV_QUIET_MS) return
+    if (syncPage()) {
+      awaitingRender = false
+      queueScan()
+    }
+  }
+
+  const ours = (n) => n.nodeType === Node.ELEMENT_NODE && (n.id === 'xb-root' || n.classList?.contains('xb-pill') || n.classList?.contains('xb-icon'))
+  const inOurUi = (r) => r.target.closest?.('#xb-root') || r.target.parentElement?.closest?.('#xb-root')
+  // A change X made, as opposed to our own buttons and panel going in.
+  const madeByX = (r) => !inOurUi(r) && !(r.type === 'childList' && r.addedNodes.length && !r.removedNodes?.length && [...r.addedNodes].every(ours))
+
   const observer = new MutationObserver((records) => {
     if (!alive) return
-    if (pageKey() !== pageUrl) {
-      pageUrl = pageKey()
-      context = pageContext()
-      pageHandles.clear()
-      fullScan = true
-      // Buttons only on list pages: clear them when leaving one.
-      if (!showButtons()) for (const host of [...liveHosts]) undecorate(host)
-      ui.onNavigate()
-    }
+    lastMutationAt = Date.now()
+    if (records.some(madeByX)) awaitingRender = false
+    syncPage()
     if (!fullScan) {
       for (const r of records) {
-        if (r.target.closest?.('#xb-root') || r.target.parentElement?.closest?.('#xb-root')) continue
+        if (inOurUi(r)) continue
         if (r.type === 'characterData') pending.add(r.target)
         else for (const n of r.addedNodes) {
-          if (n.nodeType === Node.ELEMENT_NODE && (n.id === 'xb-root' || n.classList?.contains('xb-pill') || n.classList?.contains('xb-icon'))) continue
+          if (ours(n)) continue
           pending.add(n)
         }
       }
@@ -957,6 +1010,11 @@
       return [before, el('b', '', fmt(count)), after].filter((p) => p !== '')
     }
     let lastLoaded = 0
+    // Moving from one list to another keeps the pill or panel on screen, relabelled,
+    // while the next list loads, instead of removing it and bringing it back.
+    let holdUntil = 0
+    let holdTimer = null
+    const awaiting = () => Boolean(context) && pageHandles.size === 0 && holdUntil > Date.now()
 
     // A short highlight on the counts when scrolling brings in more accounts.
     function bump() {
@@ -1024,6 +1082,10 @@
     function listLine() {
       const { loaded, ended, total } = listState()
       stateIcon.className = 'state'
+      if (awaiting()) {
+        stateIcon.replaceChildren(el('span', 'dot dot-accent live'))
+        return [t('panel.list.waiting')]
+      }
       if (scrolling) {
         stateIcon.replaceChildren(el('span', 'dot dot-accent live'))
         loadBtn.textContent = t('panel.list.stop')
@@ -1151,6 +1213,8 @@
       wrap.dataset.theme = document.documentElement.dataset.xbTheme ?? 'light'
       localizeStatic()
       const n = candidates().length
+      if (pageHandles.size > 0) holdUntil = 0
+      const waiting = awaiting()
       const info = applyRunState()
       title.textContent = context?.label ?? t('panel.queue')
       title.title = title.textContent
@@ -1168,7 +1232,7 @@
       blockAllBtn.textContent = reviewFirst
         ? (n ? t('panel.review.buttonCount', { n }) : t('panel.review.button'))
         : (n ? t('panel.review.blockCount', { n }) : t('panel.review.block'))
-      fabDot.hidden = !scrolling
+      fabDot.hidden = !(scrolling || waiting)
       fab.classList.toggle('done', Boolean(context && listState().ended && !info?.active))
       if (context && loaded > lastLoaded && lastLoaded > 0) bump()
       lastLoaded = context ? loaded : 0
@@ -1180,7 +1244,10 @@
       reviewBtn.setAttribute('aria-label', t('panel.review.buttonTitle'))
       actions.hidden = n === 0
       // Also visible on other pages while the queue runs, to follow and pause it.
-      const show = (Boolean(context) && pageHandles.size > 0) || Boolean(info)
+      const show = (Boolean(context) && (pageHandles.size > 0 || waiting)) || Boolean(info)
+      clearTimeout(holdTimer)
+      // The hold ends by itself if the next list never shows an account.
+      if (waiting) holdTimer = setTimeout(update, Math.max(0, holdUntil - Date.now()) + 25)
       if (show && !host.isConnected) document.body.append(host)
       // Re-attaching would replay the entrance animation (a visible blink), so
       // only swap when the element that should be shown changes.
@@ -1587,12 +1654,16 @@
         scheduleUpdate()
       },
       onNavigate() {
+        // Moving between lists keeps what is on screen; any other move shows only
+        // what the new page needs. Either way the old page's text is replaced at once.
+        const shown = panel.parentNode === wrap || fab.parentNode === wrap
+        holdUntil = shown && context ? Date.now() + NAV_HOLD_MS : 0
         stopLoading()
         listEnded = false
         listTotal = null
         totalAskedAt = 0
         lastLoaded = 0
-        scheduleUpdate()
+        update()
       },
     }
   })()
@@ -1656,12 +1727,22 @@
     checkXButtons()
     scheduleLookup(1500)
     observer.observe(document.body, { childList: true, subtree: true, characterData: true })
+    window.addEventListener('popstate', onUrlEvent)
+    window.addEventListener('hashchange', onUrlEvent)
+    // Every same-document navigation, including X's own pushState (Chromium; Firefox falls back to the poll).
+    window.navigation?.addEventListener?.('currententrychange', onUrlEvent)
+    navTimer = setInterval(pollUrl, NAV_POLL_MS)
     ui.scheduleUpdate()
   }
 
   document.addEventListener(TAKEOVER, () => {
     alive = false
     observer.disconnect()
+    window.removeEventListener('popstate', onUrlEvent)
+    window.removeEventListener('hashchange', onUrlEvent)
+    window.navigation?.removeEventListener?.('currententrychange', onUrlEvent)
+    clearInterval(navTimer)
+    clearTimeout(settleTimer)
     ui.update()
     clearTimeout(lookupTimer)
   }, { once: true })

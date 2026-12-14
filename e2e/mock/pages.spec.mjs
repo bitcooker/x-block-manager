@@ -3,9 +3,9 @@
 // no network, so it can gate a release. When X changes its UI, re-record
 // (npm run e2e:record); a failure here then says what the extension must adapt to.
 import { test, expect } from '@playwright/test'
-import { session as ctx, shadow, openPanel, blockButtons, rowActions, background } from '../support.mjs'
+import { session as ctx, shadow, openPanel, blockButtons, rowActions, background, inApp, watchUi, uiTimeline } from '../support.mjs'
 import { startMock, stopMock, openMock } from './support.mjs'
-import { pages } from './pages.mjs'
+import { pages, LIST_USER } from './pages.mjs'
 
 test.beforeAll(startMock)
 test.afterAll(stopMock)
@@ -114,3 +114,81 @@ test('the home timeline gets no panel without a list', async () => {
   await expect(shadow(page, '.panel')).toHaveCount(0)
   await page.close()
 })
+
+// X moves between pages without reloading, and often without re-rendering what is
+// already on screen. The recorded pages never re-render, so these URL changes are
+// exactly that: the panel and pill must follow the URL, not the DOM.
+const FOLLOWERS = `/${LIST_USER}/followers`
+const FOLLOWING = `/${LIST_USER}/following`
+const VERIFIED = `/${LIST_USER}/verified_followers`
+const TITLE = { [FOLLOWING]: `Accounts @${LIST_USER} follows`, [VERIFIED]: `Verified followers of @${LIST_USER}` }
+
+// A page on the followers list, with the panel open or minimized to the pill, and a sampler running.
+async function listPage(mode) {
+  const page = await openMock(FOLLOWERS)
+  await expect(blockButtons(page).first()).toBeVisible({ timeout: 15_000 })
+  await openPanel(page)
+  if (mode === 'pill') {
+    await shadow(page, '.panel .min').click()
+    await expect(shadow(page, '.fab')).toBeVisible()
+  }
+  await watchUi(page)
+  return page
+}
+const elapsed = (page) => page.evaluate(() => Math.round(performance.now() - window.__xbWatch.t0))
+
+// What the panel or pill says once settled: the title (panel) or the loaded count (pill).
+function expectDescribes(sample, url, mode) {
+  expect(sample.ui, `${mode} on ${url}`).toBe(mode)
+  if (mode === 'panel') expect(sample.title).toBe(TITLE[url])
+  else expect(sample.sub).toMatch(/\d+ loaded/)
+}
+
+for (const mode of ['panel', 'pill']) {
+  test.describe(`in-app navigation, ${mode}`, () => {
+    test('moving to another list keeps it on screen and relabels it at once', async () => {
+      const page = await listPage(mode)
+      const from = await elapsed(page)
+      await inApp(page, FOLLOWING, { popstate: false })
+      // A page that never re-renders is picked up after X has been quiet for a while.
+      await page.waitForTimeout(4200)
+      const log = (await uiTimeline(page)).filter((s) => s.t >= from)
+      expect(log.filter((s) => s.ui === 'none'), 'it never leaves the screen while the next list loads').toEqual([])
+      if (mode === 'panel') expect(log.filter((s) => s.t >= from + 500 && s.title !== TITLE[FOLLOWING])).toEqual([])
+      expectDescribes(log.at(-1), FOLLOWING, mode)
+      await page.close()
+    })
+
+    test('leaving the list removes it promptly, though nothing on the page changes', async () => {
+      const page = await listPage(mode)
+      const from = await elapsed(page)
+      await inApp(page, '/home', { popstate: false })
+      await page.waitForTimeout(1800)
+      const log = (await uiTimeline(page)).filter((s) => s.t >= from)
+      const gone = log.find((s) => s.ui === 'none')
+      expect(gone, 'it disappears').toBeTruthy()
+      expect(gone.t - from, 'within half a second of the URL change').toBeLessThan(500)
+      expect(log.filter((s) => s.t >= gone.t && s.ui !== 'none'), 'and stays away').toEqual([])
+      await page.close()
+    })
+
+    test('a list reached without any re-render still gets its panel', async () => {
+      const page = await listPage(mode)
+      await inApp(page, '/home', { popstate: false })
+      await expect(shadow(page, '.panel').or(shadow(page, '.fab'))).toHaveCount(0)
+      await inApp(page, VERIFIED, { popstate: false })
+      await expect(shadow(page, mode === 'panel' ? '.panel' : '.fab')).toBeVisible({ timeout: 6000 })
+      await page.waitForTimeout(500)
+      expectDescribes((await uiTimeline(page)).at(-1), VERIFIED, mode)
+      await page.close()
+    })
+
+    test('a burst of navigations ends in the state of the last page', async () => {
+      const page = await listPage(mode)
+      await page.evaluate((urls) => { for (const u of urls) history.pushState({}, '', u) }, ['/home', FOLLOWING, '/explore', VERIFIED, '/home', FOLLOWING])
+      await page.waitForTimeout(4200)
+      expectDescribes((await uiTimeline(page)).at(-1), FOLLOWING, mode)
+      await page.close()
+    })
+  })
+}

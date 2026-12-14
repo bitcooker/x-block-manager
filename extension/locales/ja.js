@@ -316,6 +316,7 @@
   'panel.fab.blocking': '{done}/{total}件をブロック中',
   'panel.fab.loaded': '{count}件読み込み済み',
   'panel.list.loading': '{count}件を読み込み中',
+  'panel.list.waiting': 'リストを読み込み中…',
   'panel.list.loadingOf': '{count}件を読み込み中（約{total}件）',
   'panel.list.allBlocked': 'このリストの{count}件はすべてブロック済みです',
   'panel.list.allLoaded': '{count}件をすべて読み込みました',

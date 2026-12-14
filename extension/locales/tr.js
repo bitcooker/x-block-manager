@@ -326,6 +326,7 @@
   'panel.fab.blocking': 'Engelleniyor {done}/{total}',
   'panel.fab.loaded': '{count} yüklendi',
   'panel.list.loading': '{count} yükleniyor',
+  'panel.list.waiting': 'Liste yükleniyor…',
   'panel.list.loadingOf': '~{total} hesaptan {count} yükleniyor',
   'panel.list.allBlocked': 'Bu listedeki {count} hesabın tümü zaten engelli',
   'panel.list.allLoaded': '{count} hesabın tümü yüklendi',

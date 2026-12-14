@@ -326,6 +326,7 @@
   'panel.fab.blocking': 'Blockiert {done}/{total}',
   'panel.fab.loaded': '{count} geladen',
   'panel.list.loading': 'Lade {count}',
+  'panel.list.waiting': 'Liste wird geladen …',
   'panel.list.loadingOf': 'Lade {count} von ~{total}',
   'panel.list.allBlocked': 'Alle {count} Accounts dieser Liste sind bereits blockiert',
   'panel.list.allLoaded': 'Alle {count} geladen',

@@ -342,6 +342,7 @@
   'panel.fab.blocking': 'جارٍ الحظر {done} من {total}',
   'panel.fab.loaded': 'تم تحميل {count}',
   'panel.list.loading': 'جارٍ تحميل {count}',
+  'panel.list.waiting': 'جارٍ تحميل القائمة…',
   'panel.list.loadingOf': 'جارٍ تحميل {count} من ~{total}',
   'panel.list.allBlocked': 'كل الحسابات ({count}) في هذه القائمة محظورة مسبقًا',
   'panel.list.allLoaded': 'تم تحميل الكل ({count})',

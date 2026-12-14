@@ -14,6 +14,9 @@ const SOURCE = (await readFile(new URL('../extension/content/page-ui.js', import
   // Test hooks: expose the page's list and open the shadow root for inspection.
   .replace('const pageHandles = new Map()', 'const pageHandles = (globalThis.__handles = new Map())')
   .replace("attachShadow({ mode: 'closed' })", "attachShadow({ mode: 'open' })")
+  // Short waits, so "the next list never shows an account" and "X never re-renders" can be waited out.
+  .replace('const NAV_HOLD_MS = 5000', 'const NAV_HOLD_MS = 600')
+  .replace('const NAV_QUIET_MS = 2500', 'const NAV_QUIET_MS = 400')
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -94,7 +97,10 @@ async function load(body, { path = '/target/followers', search = '', respond = (
     },
   }
   const ctx = {
-    window, document, console, URL, setTimeout, clearTimeout,
+    window, document, console, URL, URLSearchParams, setTimeout, clearTimeout,
+    // Unreferenced, so an instance left running does not keep the test process alive.
+    setInterval: (f, ms) => setInterval(f, ms).unref(),
+    clearInterval,
     DOMParser: window.DOMParser, Node: window.Node, CustomEvent: window.CustomEvent,
     NodeFilter: { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_SKIP: 3 },
     location,
@@ -138,6 +144,8 @@ async function load(body, { path = '/target/followers', search = '', respond = (
     scroll: () => ctx.__xBlockerBridge.scroll,
     click: async (selector) => { document.getElementById('xb-root').shadowRoot.querySelector(selector).click(); await sleep(250) },
     mutate: async (records) => { observerCb(records); await sleep(50) },
+    // X changed the URL: tell the page the way the browser does (Back/Forward and history changes).
+    popstate: () => window.dispatchEvent(new window.Event('popstate')),
   }
 }
 
@@ -543,6 +551,150 @@ test('leaving the page keeps the panel open', async () => {
   assert.ok(page.shadow().querySelector('.panel'))
   assert.equal(page.shadow().querySelector('.fab'), null)
   assert.equal(page.shadow().querySelector('.title').textContent, 'Accounts @friend follows')
+})
+
+// X navigates without reloading, so what the panel says must follow the URL, not the DOM.
+// The UI host only exists once something has been shown, hence the optional chaining.
+const panelOf = (page) => page.shadow()?.querySelector('.panel') ?? null
+const pillOf = (page) => page.shadow()?.querySelector('.fab') ?? null
+const twoRows = `<main>${cell('alice')}${cell('bob')}</main>`
+// Boolean assertions: a failing assert.equal on a DOM element tries to diff the whole tree and hangs.
+const gone = (el, what) => assert.ok(!el, `${what} is still on screen`)
+const same = (a, b, what) => assert.ok(a === b, `${what} was replaced`)
+
+test('leaving a list removes the panel and pill at once, not after X re-renders', async () => {
+  const page = await load(twoRows)
+  assert.ok(pillOf(page))
+  page.location.pathname = '/home'
+  page.popstate()
+  // Synchronous: no debounce, and no wait for a DOM change.
+  gone(pillOf(page), 'the pill')
+  gone(panelOf(page), 'the panel')
+})
+
+test('the panel is relabelled at once when the URL moves to another list', async () => {
+  const page = await load(twoRows)
+  await page.click('.fab')
+  page.location.pathname = '/target/following'
+  page.popstate()
+  assert.equal(page.shadow().querySelector('.title').textContent, 'Accounts @target follows')
+})
+
+test('a URL change that X never renders is still noticed, in both directions', async () => {
+  // X's DOM never changes here (a cached page, or a quick Back onto what is on screen),
+  // so no mutation and no event announces the new URL: only the periodic check can.
+  const page = await load(twoRows, { path: '/home' })
+  gone(pillOf(page), 'the pill')
+  page.location.pathname = '/search'
+  page.location.search = '?q=nft&f=user'
+  await sleep(900)
+  assert.ok(pillOf(page), 'a list page whose rows were already on screen gets its pill')
+  assert.deepEqual(page.handles(), ['alice', 'bob'])
+  await page.click('.fab')
+  assert.equal(page.shadow().querySelector('.title').textContent, 'Search results for "nft"')
+
+  page.location.pathname = '/home'
+  page.location.search = ''
+  await sleep(900)
+  gone(pillOf(page), 'the pill')
+  gone(panelOf(page), 'the panel')
+})
+
+test('a burst of navigations ends in the state of the last page', async () => {
+  const page = await load(twoRows)
+  await page.click('.fab')
+  for (const [path, search] of [['/home', ''], ['/target/following', ''], ['/search', '?q=nft&f=user'], ['/explore', ''], ['/target/verified_followers', ''], ['/home', ''], ['/target/following', '']]) {
+    page.location.pathname = path
+    page.location.search = search
+    page.popstate()
+  }
+  await sleep(900)
+  assert.equal(page.shadow().querySelector('.title').textContent, 'Accounts @target follows')
+  assert.deepEqual(page.handles(), ['alice', 'bob'])
+})
+
+test('moving between lists keeps the panel on screen while the next list loads', async () => {
+  const page = await load(twoRows)
+  await page.click('.fab')
+  const shown = panelOf(page)
+  page.location.pathname = '/target/following'
+  page.popstate()
+  // The same panel element stays (no blink), with the new title and a loading line.
+  same(panelOf(page), shown, 'the panel')
+  assert.equal(page.shadow().querySelector('.title').textContent, 'Accounts @target follows')
+  assert.match(page.shadow().querySelector('.sub').textContent, /Loading the list/)
+  assert.equal(page.shadow().querySelector('.btn-danger').hidden, true)
+
+  // X swaps the rows: nothing for a moment, then the new list.
+  const main = page.document.querySelector('main')
+  main.innerHTML = ''
+  await page.mutate([{ type: 'childList', target: main, addedNodes: [] }])
+  await sleep(250)
+  same(panelOf(page), shown, 'the panel')
+  assert.match(page.shadow().querySelector('.sub').textContent, /Loading the list/)
+  const row = page.document.createElement('div')
+  row.innerHTML = cell('carol')
+  main.append(row)
+  await page.mutate([{ type: 'childList', target: row, addedNodes: [row] }])
+  await sleep(400)
+  same(panelOf(page), shown, 'the panel')
+  assert.equal(page.shadow().querySelector('.sub').textContent, '1 loaded so farLoad all')
+  assert.deepEqual(page.handles(), ['carol'])
+})
+
+test('the old page\'s rows are not credited to the next list before X renders it', async () => {
+  // X keeps the old list on screen until the next one's data is in, so the URL changes first.
+  const page = await load(twoRows)
+  const main = page.document.querySelector('main')
+  page.location.pathname = '/friend/following'
+  page.popstate()
+  assert.deepEqual(page.handles(), [])
+  // Our own buttons going in is not X rendering: still nothing to scan.
+  await page.mutate([{ type: 'childList', target: main, addedNodes: [main.querySelector('.xb-pill')] }])
+  await sleep(100)
+  assert.deepEqual(page.handles(), [])
+  // X renders the next list: only its accounts count.
+  main.innerHTML = ''
+  const row = page.document.createElement('div')
+  row.innerHTML = cell('carol')
+  main.append(row)
+  await page.mutate([{ type: 'childList', target: main, addedNodes: [row] }])
+  await sleep(100)
+  assert.deepEqual(page.handles(), ['carol'])
+})
+
+test('the minimized pill also stays while the next list loads', async () => {
+  const page = await load(twoRows)
+  const shown = pillOf(page)
+  assert.ok(shown)
+  page.location.pathname = '/target/verified_followers'
+  page.popstate()
+  same(pillOf(page), shown, 'the pill')
+  assert.equal(shown.querySelector('.dot').hidden, false, 'a loading dot while it waits')
+  assert.equal(page.shadow().querySelector('.fab span').textContent, 'X Block Manager')
+})
+
+test('the panel does not wait forever for a list that stays empty', async () => {
+  const page = await load(twoRows)
+  await page.click('.fab')
+  const main = page.document.querySelector('main')
+  main.innerHTML = ''
+  page.location.pathname = '/nobody/followers'
+  page.popstate()
+  assert.ok(panelOf(page))
+  await page.mutate([{ type: 'childList', target: main, addedNodes: [] }])
+  await sleep(900)
+  gone(panelOf(page), 'the panel')
+  gone(pillOf(page), 'the pill')
+})
+
+test('a list page that has no accounts yet shows nothing, unless a panel was already open', async () => {
+  const page = await load('<main></main>', { path: '/home' })
+  page.location.pathname = '/target/followers'
+  page.popstate()
+  await sleep(300)
+  gone(pillOf(page), 'the pill')
+  gone(panelOf(page), 'the panel')
 })
 
 test('the panel remembers the minimized state, across pages and tabs', async () => {

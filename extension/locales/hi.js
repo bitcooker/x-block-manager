@@ -326,6 +326,7 @@
   'panel.fab.blocking': 'ब्लॉक हो रहे हैं {done}/{total}',
   'panel.fab.loaded': '{count} लोड हुए',
   'panel.list.loading': '{count} लोड हो रहे हैं',
+  'panel.list.waiting': 'सूची लोड हो रही है…',
   'panel.list.loadingOf': '~{total} में से {count} लोड हो रहे हैं',
   'panel.list.allBlocked': 'इस सूची के सभी {count} खाते पहले से ब्लॉक हैं',
   'panel.list.allLoaded': 'सभी {count} लोड हुए',

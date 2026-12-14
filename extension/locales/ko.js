@@ -316,6 +316,7 @@
   'panel.fab.blocking': '{done}/{total}개 차단 중',
   'panel.fab.loaded': '{count}개 불러옴',
   'panel.list.loading': '{count}개 불러오는 중',
+  'panel.list.waiting': '목록을 불러오는 중…',
   'panel.list.loadingOf': '{count}개 불러오는 중 (약 {total}개)',
   'panel.list.allBlocked': '이 목록의 {count}개 계정이 모두 차단되어 있습니다',
   'panel.list.allLoaded': '{count}개 모두 불러옴',

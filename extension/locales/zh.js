@@ -316,6 +316,7 @@
   'panel.fab.blocking': '正在屏蔽 {done}/{total}',
   'panel.fab.loaded': '已加载 {count} 个',
   'panel.list.loading': '正在加载 {count} 个',
+  'panel.list.waiting': '正在加载列表…',
   'panel.list.loadingOf': '正在加载 {count} 个，共约 {total} 个',
   'panel.list.allBlocked': '此名单中的 {count} 个账号都已被屏蔽',
   'panel.list.allLoaded': '已加载全部 {count} 个',

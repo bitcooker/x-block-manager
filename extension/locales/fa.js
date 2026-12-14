@@ -326,6 +326,7 @@
   'panel.fab.blocking': 'مسدود کردن {done} از {total}',
   'panel.fab.loaded': '{count} بارگذاری‌شده',
   'panel.list.loading': 'در حال بارگذاری {count}',
+  'panel.list.waiting': 'در حال بارگذاری فهرست…',
   'panel.list.loadingOf': 'در حال بارگذاری {count} از ~{total}',
   'panel.list.allBlocked': 'هر {count} حساب این فهرست از قبل مسدود هستند',
   'panel.list.allLoaded': 'هر {count} مورد بارگذاری شد',
