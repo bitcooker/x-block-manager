@@ -192,3 +192,32 @@ for (const mode of ['panel', 'pill']) {
     })
   })
 }
+
+// A single-line title that ends in an ellipsis clips at its box. A font whose content
+// area is taller than the line (Windows' fallback for the bold weight is one) then loses
+// the bottom of its letters: the "g" in "Manager". The boxes keep padding for that. The
+// test makes the line box 3 px shorter than whatever font is installed needs, so it fails
+// on any machine, not only on ones that have such a font.
+for (const [name, path, selector] of [
+  ['dashboard title', 'dashboard/dashboard.html', '.brand-text span'],
+  ['popup heading', 'popup/popup.html', '.now-title'],
+]) {
+  test(`the ${name} leaves room for tall glyphs and descenders`, async () => {
+    const page = await ctx.context.newPage()
+    await page.goto(`chrome-extension://${ctx.extensionId}/${path}`)
+    const title = page.locator(selector).first()
+    await expect(title).toBeVisible()
+    const room = await title.evaluate((el, shortfall) => {
+      // The text's own box (ascent to descent) against the box that clips it.
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      el.style.lineHeight = `${range.getBoundingClientRect().height - shortfall}px`
+      const text = range.getBoundingClientRect()
+      const clip = el.getBoundingClientRect()
+      return { above: clip.top - text.top, below: text.bottom - clip.bottom }
+    }, 3)
+    expect(room.above, 'px of the text cut off at the top').toBeLessThanOrEqual(0.5)
+    expect(room.below, 'px of the text cut off at the bottom').toBeLessThanOrEqual(0.5)
+    await page.close()
+  })
+}

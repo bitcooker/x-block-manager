@@ -11,7 +11,7 @@
 .brand:hover { text-decoration: none; background: var(--hover); }
 .brand img { border-radius: 8px; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 22px; }
-.brand-text span { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-text span { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: 4px; margin-block: -4px; /* the clip box needs room for tall glyphs and descenders (the "g"); the margin keeps the layout */ }
 .brand .version { font-size: 12px; line-height: 14px; font-weight: 600; color: var(--muted); }
 nav { display: grid; gap: 2px; }
 .nav-item {
