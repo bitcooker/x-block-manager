@@ -22,6 +22,8 @@ export async function startMock() {
   await session.context.route('**/*', async (route) => {
     const req = route.request()
     const url = new URL(req.url())
+    // Only the web is stood in for; the extension's own pages and files load as they are.
+    if (!/^https?:$/.test(url.protocol)) return route.continue()
     if (url.hostname !== 'x.com' || req.resourceType() !== 'document') return route.abort()
     const name = byUrl.get(key(url))
     if (!name) return route.fulfill({ status: 404, body: `no fixture for ${key(url)}` })
